@@ -1,9 +1,14 @@
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Runtime configuration for EPINO AI local backend."""
+    """Runtime configuration for EPINO AI local backend.
+
+    All application data, caches, indexes, and temp files stay strictly inside
+    `E:\\project\\EPINO AI` (`local_data/` and `models/`).
+    """
 
     model_config = SettingsConfigDict(env_prefix="EPINO_", extra="ignore")
 
@@ -16,6 +21,9 @@ class Settings(BaseSettings):
     sqlite_path: Path = local_data_dir / "epino.db"
     chroma_dir: Path = local_data_dir / "chroma"
     faiss_dir: Path = local_data_dir / "faiss"
+    cache_dir: Path = local_data_dir / "cache"
+    temp_dir: Path = local_data_dir / "temp"
+    logs_dir: Path = local_data_dir / "logs"
     ollama_base_url: str = "http://127.0.0.1:11434"
     storage_quota_gb: float = 100.0
     min_free_storage_gb: float = 1.0
@@ -23,3 +31,34 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def configure_local_storage_paths() -> dict[str, str]:
+    """Ensures all runtime data, ML caches, and temp files remain inside `local_data/`."""
+    hf_dir = settings.cache_dir / "huggingface"
+    st_dir = settings.cache_dir / "sentence_transformers"
+    torch_dir = settings.cache_dir / "torch"
+
+    for directory in (
+        settings.local_data_dir,
+        settings.chroma_dir,
+        settings.faiss_dir,
+        hf_dir,
+        st_dir,
+        torch_dir,
+        settings.temp_dir,
+        settings.logs_dir,
+    ):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    env_bindings = {
+        "HF_HOME": str(hf_dir),
+        "TRANSFORMERS_CACHE": str(hf_dir),
+        "SENTENCE_TRANSFORMERS_HOME": str(st_dir),
+        "TORCH_HOME": str(torch_dir),
+        "TMP": str(settings.temp_dir),
+        "TEMP": str(settings.temp_dir),
+    }
+    for key, val in env_bindings.items():
+        os.environ.setdefault(key, val)
+    return env_bindings

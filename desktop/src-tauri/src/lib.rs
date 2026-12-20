@@ -5,7 +5,7 @@ mod permissions;
 
 use backend::BackendProcessState;
 use permissions::AllowlistState;
-use tauri::{Manager, RunEvent};
+use tauri::{Manager, RunEvent, WebviewWindowBuilder};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -18,6 +18,17 @@ pub fn run() {
         .setup(|app| {
             let backend_state = app.state::<BackendProcessState>();
             let _ = backend_state.ensure_started();
+
+            // Keep WebView2 browser profile/localStorage strictly inside `<project_root>/local_data/webview2`
+            if let Some(win_config) = app.config().app.windows.first().cloned() {
+                let mut builder = WebviewWindowBuilder::from_config(app.handle(), &win_config)?;
+                if let Some(project_root) = BackendProcessState::resolve_project_root() {
+                    let webview_dir = project_root.join("local_data").join("webview2");
+                    let _ = std::fs::create_dir_all(&webview_dir);
+                    builder = builder.data_directory(webview_dir);
+                }
+                builder.build()?;
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

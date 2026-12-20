@@ -61,6 +61,7 @@ export async function getDesktopBackendStatus(): Promise<{
   listening: boolean;
   managed_pid: number | null;
   python_path: string | null;
+  project_root: string | null;
   last_error: string | null;
 } | null> {
   const invoke = await getInvoke();
@@ -72,6 +73,7 @@ export async function restartDesktopBackend(): Promise<{
   listening: boolean;
   managed_pid: number | null;
   python_path: string | null;
+  project_root: string | null;
   last_error: string | null;
 } | null> {
   const invoke = await getInvoke();

@@ -14,6 +14,7 @@ pub struct BackendRuntimeStatus {
     pub listening: bool,
     pub managed_pid: Option<u32>,
     pub python_path: Option<String>,
+    pub project_root: Option<String>,
     pub last_error: Option<String>,
 }
 
@@ -22,6 +23,7 @@ pub struct BackendProcessState {
     child: Mutex<Option<Child>>,
     last_error: Mutex<Option<String>>,
     python_path: Mutex<Option<String>>,
+    project_root: Mutex<Option<String>>,
 }
 
 impl BackendProcessState {
@@ -30,16 +32,21 @@ impl BackendProcessState {
         TcpStream::connect_timeout(&addr, Duration::from_millis(250)).is_ok()
     }
 
-    fn resolve_backend_dir() -> Option<PathBuf> {
-        let cwd = std::env::current_dir().ok()?;
-        let candidates = [
-            cwd.join("backend"),
-            cwd.join("..").join("backend"),
-            cwd.join("..").join("..").join("backend"),
-        ];
-        for cand in candidates {
-            if cand.join("app").join("main.py").exists() {
-                return std::fs::canonicalize(cand).ok();
+    pub fn resolve_project_root() -> Option<PathBuf> {
+        let mut search_roots = Vec::new();
+        if let Ok(cwd) = std::env::current_dir() {
+            search_roots.push(cwd);
+        }
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(parent) = exe.parent() {
+                search_roots.push(parent.to_path_buf());
+            }
+        }
+        for base in search_roots {
+            for ancestor in base.ancestors().take(6) {
+                if ancestor.join("backend").join("app").join("main.py").exists() {
+                    return std::fs::canonicalize(ancestor).ok();
+                }
             }
         }
         None
@@ -58,17 +65,35 @@ impl BackendProcessState {
     }
 
     pub fn ensure_started(&self) -> BackendRuntimeStatus {
+        let root_opt = Self::resolve_project_root();
+        if let Some(ref root) = root_opt {
+            if let Ok(mut r) = self.project_root.lock() {
+                *r = Some(root.to_string_lossy().to_string());
+            }
+        }
+
         if Self::is_port_open() {
             return self.status();
         }
 
-        let Some(backend_dir) = Self::resolve_backend_dir() else {
-            let msg = "Backend directory (backend/app/main.py) could not be located.".to_string();
+        let Some(project_root) = root_opt else {
+            let msg = "EPINO AI project root (backend/app/main.py) could not be located.".to_string();
             if let Ok(mut err) = self.last_error.lock() {
                 *err = Some(msg);
             }
             return self.status();
         };
+
+        let backend_dir = project_root.join("backend");
+        let local_data_dir = project_root.join("local_data");
+        let models_dir = project_root.join("models").join("umicon-2.0");
+        let hf_dir = local_data_dir.join("cache").join("huggingface");
+        let st_dir = local_data_dir.join("cache").join("sentence_transformers");
+        let torch_dir = local_data_dir.join("cache").join("torch");
+        let temp_dir = local_data_dir.join("temp");
+        for dir in [&local_data_dir, &hf_dir, &st_dir, &torch_dir, &temp_dir] {
+            let _ = std::fs::create_dir_all(dir);
+        }
 
         let Some(python_bin) = Self::resolve_python_bin(&backend_dir) else {
             let msg = "Python 3.11+ interpreter not found for EPINO AI backend.".to_string();
@@ -84,6 +109,15 @@ impl BackendProcessState {
 
         let mut cmd = Command::new(&python_bin);
         cmd.current_dir(&backend_dir)
+            .env("EPINO_PROJECT_ROOT", &project_root)
+            .env("EPINO_LOCAL_DATA_DIR", &local_data_dir)
+            .env("EPINO_MODELS_DIR", &models_dir)
+            .env("HF_HOME", &hf_dir)
+            .env("TRANSFORMERS_CACHE", &hf_dir)
+            .env("SENTENCE_TRANSFORMERS_HOME", &st_dir)
+            .env("TORCH_HOME", &torch_dir)
+            .env("TMP", &temp_dir)
+            .env("TEMP", &temp_dir)
             .args([
                 "-m",
                 "uvicorn",
@@ -140,11 +174,13 @@ impl BackendProcessState {
             .ok()
             .and_then(|g| g.as_ref().map(|c| c.id()));
         let python_path = self.python_path.lock().ok().and_then(|g| g.clone());
+        let project_root = self.project_root.lock().ok().and_then(|g| g.clone());
         let last_error = self.last_error.lock().ok().and_then(|g| g.clone());
         BackendRuntimeStatus {
             listening: Self::is_port_open(),
             managed_pid,
             python_path,
+            project_root,
             last_error,
         }
     }

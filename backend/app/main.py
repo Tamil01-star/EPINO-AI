@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes import router as v1_router
+from app.core.config import configure_local_storage_paths
 from app.core.errors import EpinoAppException
 from app.core.schemas import ApiEnvelope
 from app.database.sqlite import db
@@ -11,6 +12,7 @@ from app.database.sqlite import db
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    configure_local_storage_paths()
     db.init_schema()
     yield
 

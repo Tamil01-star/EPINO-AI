@@ -77,3 +77,15 @@ def test_umicon_inspector_reports_missing_truthfully(tmp_path: Path) -> None:
     result = inspect_umicon_directory(empty_dir)
     assert result.available_offline is False
     assert len(result.missing_artifacts) > 0
+
+
+def test_all_program_data_paths_stay_inside_project_root() -> None:
+    from app.core.config import configure_local_storage_paths, settings
+
+    env_map = configure_local_storage_paths()
+    root = settings.project_root.resolve()
+    local_data = settings.local_data_dir.resolve()
+    local_data.relative_to(root)
+    settings.models_dir.resolve().relative_to(root)
+    for path_str in env_map.values():
+        Path(path_str).resolve().relative_to(local_data)
