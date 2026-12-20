@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-title: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-secondary: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+  --font-micro: "Inter", sans-serif;
+
+  --radius-btn-sm: 5px;
+  --radius-btn: 6px;
+  --radius-card: 8px;
+  --radius-panel: 10px;
+  --radius-badge: 5px;
+
+  --transition-duration-state-change: 100ms;
+  --transition-duration-surface-enter: 180ms;
+}
+
+/* 3-tier semantic tokens preserving exact Dark & Light palettes from
+   UI/epino_ai_neon_ai_dashboard.html & EPINO_AI_Architecture_and_Features.pdf */
+:root {
+  --outer-canvas: #E8E3F5;
+  --outer-canvas-start: #DCD4F0;
+  --outer-canvas-end: #F0EDF7;
+  --surface-app: #F4F3F8;
+  --surface: #F8F8FC;
+  --surface-sidebar: #EEEAF6;
+  --surface-secondary: #F0EFF6;
+  --surface-card: #FFFFFF;
+  --surface-card-hover: #F6F3FB;
+  --surface-elevated: #FFFFFF;
+  --surface-row: #F8F7FC;
+  --border-subtle: #E2DFEA;
+  --border-strong: #D2CDDF;
+  --text-primary: #20202B;
+  --text-secondary: #626174;
+  --text-muted: #858397;
+  --accent-primary: #7563CF;
+  --accent-coral: #D94F7A;
+  --accent-coral-soft: #FBE6ED;
+  --on-accent-coral-soft: #B44265;
+  --accent-amber: #B77A20;
+  --accent-amber-soft: #FBF1DC;
+  --on-accent-amber-soft: #97641A;
+  --accent-teal: #168B73;
+  --accent-teal-soft: #E1F4EF;
+  --on-accent-teal-soft: #147B66;
+  --accent-blue: #4D6FC6;
+
+  --shell-frame-bg: radial-gradient(circle at 10% 8%, rgba(117, 99, 207, 0.14), transparent 38%),
+    radial-gradient(circle at 90% 90%, rgba(217, 79, 122, 0.12), transparent 40%),
+    linear-gradient(135deg, var(--outer-canvas-start) 0%, var(--outer-canvas) 50%, var(--outer-canvas-end) 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(238, 234, 246, 0.96) 0%, rgba(244, 243, 248, 0.98) 100%);
+  --sidebar-shadow: inset 0 0 18px rgba(117, 99, 207, 0.08), 0 4px 18px rgba(32, 32, 43, 0.08);
+  --panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 248, 252, 0.98) 100%);
+  --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 20px rgba(32, 32, 43, 0.07);
+  --panel-border: rgba(117, 99, 207, 0.25);
+  --prompt-inner-bg: rgba(255, 255, 255, 0.97);
+  --scroll-track: rgba(210, 205, 223, 0.45);
+}
+
+html.dark {
+  --outer-canvas: #40366F;
+  --outer-canvas-start: #51477E;
+  --outer-canvas-end: #29244B;
+  --surface-app: #090B12;
+  --surface: #0D111B;
+  --surface-sidebar: #11111B;
+  --surface-secondary: #151522;
+  --surface-card: #1B1B2A;
+  --surface-card-hover: #222235;
+  --surface-elevated: #242437;
+  --surface-row: #0B1330;
+  --border-subtle: #292A3A;
+  --border-strong: #38394B;
+  --text-primary: #F4F3F8;
+  --text-secondary: #A6A6B7;
+  --text-muted: #77788B;
+  --accent-primary: #8D7CE8;
+  --accent-coral: #F36B91;
+  --accent-coral-soft: #4B2638;
+  --on-accent-coral-soft: #F36C91;
+  --accent-amber: #E9B454;
+  --accent-amber-soft: #493A25;
+  --on-accent-amber-soft: #E9B454;
+  --accent-teal: #45C7A6;
+  --accent-teal-soft: #203E3A;
+  --on-accent-teal-soft: #45C7A6;
+  --accent-blue: #6E8FE8;
+
+  --shell-frame-bg: radial-gradient(circle at 10% 8%, rgba(56, 189, 248, 0.22), transparent 34%),
+    radial-gradient(circle at 90% 90%, rgba(168, 85, 247, 0.24), transparent 38%),
+    radial-gradient(circle at 50% 40%, rgba(37, 99, 235, 0.14), transparent 55%),
+    linear-gradient(135deg, #05091B 0%, #09102E 50%, #060B22 100%);
+  --sidebar-bg: linear-gradient(180deg, rgba(14, 22, 58, 0.94) 0%, rgba(8, 13, 38, 0.97) 100%);
+  --sidebar-shadow: inset 0 0 28px rgba(56, 189, 248, 0.14), 0 0 32px rgba(59, 130, 246, 0.22);
+  --panel-bg: linear-gradient(180deg, rgba(14, 22, 58, 0.88) 0%, rgba(9, 14, 40, 0.94) 100%);
+  --panel-shadow: inset 0 1px 0 rgba(165, 180, 252, 0.18), 0 8px 28px rgba(4, 7, 24, 0.6);
+  --panel-border: rgba(56, 189, 248, 0.30);
+  --prompt-inner-bg: rgba(9, 16, 42, 0.95);
+  --scroll-track: rgba(9, 16, 42, 0.35);
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.neon-frame {
+  background: var(--shell-frame-bg);
+  color: var(--text-primary);
+}
+
+.neon-sidebar {
+  background: var(--sidebar-bg);
+  box-shadow: var(--sidebar-shadow);
+  border-color: var(--panel-border);
+}
+
+.neon-panel {
+  background: var(--panel-bg);
+  box-shadow: var(--panel-shadow);
+  border-color: var(--panel-border);
+}
+
+.epino-card-row {
+  background: var(--surface-row);
+}
+
+.neon-prompt-ring {
+  background: linear-gradient(90deg, #c084fc 0%, #6366f1 35%, #38bdf8 70%, #a855f7 100%);
+  padding: 1.5px;
+  box-shadow: 0 0 26px rgba(139, 92, 246, 0.36), 0 0 16px rgba(56, 189, 248, 0.28);
+}
+
+.neon-prompt-inner {
+  background: var(--prompt-inner-bg);
+}
+
+.orb-blend {
+  mask-image: radial-gradient(circle, black 84%, transparent 99%);
+  -webkit-mask-image: radial-gradient(circle, black 84%, transparent 99%);
+}
+
+.neon-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.neon-scroll::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+  border-radius: 9999px;
+}
+
+.neon-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.45), rgba(168, 85, 247, 0.45));
+  border-radius: 9999px;
+}
+
+.neon-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.75), rgba(168, 85, 247, 0.75));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

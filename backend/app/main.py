@@ -1,0 +1,39 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.api.routes import router as v1_router
+from app.core.errors import EpinoAppException
+from app.core.schemas import ApiEnvelope
+from app.database.sqlite import db
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    db.init_schema()
+    yield
+
+
+app = FastAPI(
+    title="EPINO AI — UMICON 2.0 Local Backend",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:1420", "http://127.0.0.1:1420", "tauri://localhost"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.exception_handler(EpinoAppException)
+async def epino_exception_handler(_request: Request, exc: EpinoAppException) -> JSONResponse:
+    envelope = ApiEnvelope(status="error", error=exc.error)
+    return JSONResponse(status_code=exc.status_code, content=envelope.model_dump())
+
+
+app.include_router(v1_router)

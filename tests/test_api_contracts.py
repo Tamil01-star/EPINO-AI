@@ -1,0 +1,49 @@
+from pathlib import Path
+from fastapi.testclient import TestClient
+import pytest
+
+from app.database.sqlite import LocalDatabase
+from app.main import app
+
+
+def test_fastapi_status_folders_settings_and_revocation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    test_db = LocalDatabase(tmp_path / "epino_api.db")
+    test_db.init_schema()
+    monkeypatch.setattr("app.database.sqlite.db", test_db)
+    monkeypatch.setattr("app.api.routes.db", test_db)
+    monkeypatch.setattr("app.file_manager.service.db", test_db)
+    monkeypatch.setattr("app.security.path_guard.db", test_db)
+
+    with TestClient(app) as client:
+        status_resp = client.get("/v1/status")
+        assert status_resp.status_code == 200
+        assert status_resp.json()["data"]["backend_connected"] is True
+
+        models_resp = client.get("/v1/models")
+        assert models_resp.status_code == 200
+        assert models_resp.json()["data"]["model"] == "umicon-2.0"
+
+        work_dir = tmp_path / "docs"
+        work_dir.mkdir()
+        (work_dir / "sample.txt").write_text("hello epino", encoding="utf-8")
+
+        auth_resp = client.post(
+            "/v1/folders/authorize",
+            json={"path": str(work_dir), "read_only": True},
+        )
+        assert auth_resp.status_code == 200
+
+        browse_resp = client.get(f"/v1/folders/browse?path={work_dir}")
+        assert browse_resp.status_code == 200
+        assert len(browse_resp.json()["data"]) == 1
+
+        rev_resp = client.delete(f"/v1/folders?path={work_dir}")
+        assert rev_resp.status_code == 200
+        assert rev_resp.json()["data"]["revoked"] is True
+
+        denied_resp = client.get(f"/v1/folders/browse?path={work_dir}")
+        assert denied_resp.status_code == 403
+
+        put_settings = client.put("/v1/settings", json={"theme": "light", "privacy_redact_logs": True})
+        assert put_settings.status_code == 200
+        assert put_settings.json()["data"]["theme"] == "light"

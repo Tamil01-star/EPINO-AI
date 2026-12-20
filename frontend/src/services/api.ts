@@ -1,0 +1,343 @@
+import type {
+  AppSettings,
+  ApprovalRequest,
+  AuthorizedFolder,
+  CommPlatform,
+  CommunicationAccount,
+  DocumentCitation,
+  EpinoError,
+  FileEntry,
+  ModelStatusResponse,
+  SearchHit,
+  SystemStatusSnapshot,
+  TaskRecord,
+} from '../types/epino';
+
+const API_BASE = import.meta.env.VITE_EPINO_API_URL ?? '';
+
+export type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: EpinoError };
+
+function makeConnectionError(detail?: string): EpinoError {
+  return {
+    code: 'API_CONNECTION_FAILED',
+    user_message: 'EPINO AI backend service is not running or unreachable.',
+    remediation: detail
+      ? `Start the local FastAPI backend on 127.0.0.1:8742 (${detail}).`
+      : 'Start the local FastAPI backend on 127.0.0.1:8742.',
+    retryable: true,
+  };
+}
+
+async function requestJson<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<ApiResult<T>> {
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers ?? {}),
+      },
+    });
+    const text = await response.text();
+    const parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+    if (!response.ok) {
+      const err = parsed['error'] as EpinoError | undefined;
+      return {
+        ok: false,
+        error: err ?? makeConnectionError(`HTTP ${response.status}`),
+      };
+    }
+    const payload = (parsed['data'] ?? parsed) as T;
+    return { ok: true, data: payload };
+  } catch (err) {
+    return {
+      ok: false,
+      error: makeConnectionError(
+        err instanceof Error ? err.message : 'Network error',
+      ),
+    };
+  }
+}
+
+export function isTauriRuntime(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+export async function getSystemStatus(): Promise<ApiResult<SystemStatusSnapshot>> {
+  return requestJson<SystemStatusSnapshot>('/v1/status');
+}
+
+export async function getModelStatus(): Promise<ApiResult<ModelStatusResponse>> {
+  return requestJson<ModelStatusResponse>('/v1/models');
+}
+
+export async function loadUmiconModel(): Promise<ApiResult<ModelStatusResponse>> {
+  return requestJson<ModelStatusResponse>('/v1/models/load', { method: 'POST' });
+}
+
+export async function unloadUmiconModel(): Promise<ApiResult<ModelStatusResponse>> {
+  return requestJson<ModelStatusResponse>('/v1/models/unload', { method: 'POST' });
+}
+
+export async function sendChatPrompt(
+  message: string,
+  sessionId?: string,
+): Promise<
+  ApiResult<{
+    reply: string;
+    plan_steps?: string[];
+    tools_used?: string[];
+    approval_required?: ApprovalRequest;
+    task?: TaskRecord;
+  }>
+> {
+  return requestJson('/v1/chat', {
+    method: 'POST',
+    body: JSON.stringify({
+      model: 'umicon-2.0',
+      message,
+      mode: 'local',
+      session_id: sessionId,
+    }),
+  });
+}
+
+export async function submitApprovalDecision(
+  approvalToken: string,
+  approved: boolean,
+  editedBody?: string,
+): Promise<ApiResult<{ task: TaskRecord; result_message: string }>> {
+  return requestJson('/v1/execute', {
+    method: 'POST',
+    body: JSON.stringify({
+      approval_token: approvalToken,
+      approved,
+      edited_payload: editedBody,
+    }),
+  });
+}
+
+export async function listTasks(): Promise<ApiResult<TaskRecord[]>> {
+  return requestJson<TaskRecord[]>('/v1/tasks');
+}
+
+export async function listAuthorizedFolders(): Promise<
+  ApiResult<AuthorizedFolder[]>
+> {
+  return requestJson<AuthorizedFolder[]>('/v1/folders');
+}
+
+export async function authorizeFolderApi(
+  path: string,
+  readOnly = true,
+): Promise<ApiResult<AuthorizedFolder>> {
+  return requestJson<AuthorizedFolder>('/v1/folders/authorize', {
+    method: 'POST',
+    body: JSON.stringify({ path, read_only: readOnly }),
+  });
+}
+
+export async function revokeFolderApi(
+  path: string,
+): Promise<ApiResult<{ revoked: boolean; path: string }>> {
+  return requestJson(`/v1/folders?path=${encodeURIComponent(path)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function browseFolder(
+  folderPath: string,
+): Promise<ApiResult<FileEntry[]>> {
+  return requestJson<FileEntry[]>(
+    `/v1/folders/browse?path=${encodeURIComponent(folderPath)}`,
+  );
+}
+
+export async function processDocumentsApi(
+  action: 'extract' | 'summarize' | 'compare' | 'qa',
+  filePaths: string[],
+  question?: string,
+): Promise<
+  ApiResult<{
+    answer?: string;
+    citations?: DocumentCitation[];
+    sections?: Array<{ file_path: string; location: string; text: string }>;
+  }>
+> {
+  return requestJson('/v1/documents', {
+    method: 'POST',
+    body: JSON.stringify({ action, file_paths: filePaths, question }),
+  });
+}
+
+export async function indexKbFolderApi(
+  folderPath: string,
+): Promise<
+  ApiResult<{ folder_path: string; indexed_files: number; new_chunks: number }>
+> {
+  return requestJson('/v1/kb/index', {
+    method: 'POST',
+    body: JSON.stringify({ folder_path: folderPath }),
+  });
+}
+
+export async function removeKbIndexApi(
+  folderPath: string,
+): Promise<ApiResult<{ removed: string }>> {
+  return requestJson(
+    `/v1/kb/index?folder_path=${encodeURIComponent(folderPath)}`,
+    { method: 'DELETE' },
+  );
+}
+
+export async function searchKnowledgeBase(
+  query: string,
+): Promise<ApiResult<SearchHit[]>> {
+  return requestJson<SearchHit[]>('/v1/search', {
+    method: 'POST',
+    body: JSON.stringify({ query }),
+  });
+}
+
+export async function processImageApi(payload: {
+  source_path: string;
+  output_path: string;
+  max_width?: number;
+  quality?: number;
+}): Promise<
+  ApiResult<{
+    source_path: string;
+    output_path: string;
+    source_bytes: number;
+    output_bytes: number;
+  }>
+> {
+  return requestJson('/v1/media/image', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function ocrImageApi(
+  sourcePath: string,
+): Promise<ApiResult<{ source_path: string; text: string }>> {
+  return requestJson('/v1/media/ocr', {
+    method: 'POST',
+    body: JSON.stringify({ source_path: sourcePath }),
+  });
+}
+
+export async function transcribeAudioApi(
+  sourcePath: string,
+): Promise<
+  ApiResult<{
+    source_path: string;
+    language: string;
+    duration_sec: number;
+    transcript: string;
+  }>
+> {
+  return requestJson('/v1/media/transcribe', {
+    method: 'POST',
+    body: JSON.stringify({ source_path: sourcePath }),
+  });
+}
+
+export async function processVideoApi(payload: {
+  source_path: string;
+  output_path: string;
+  operation: 'trim' | 'extract_audio' | 'convert';
+  start_sec?: number;
+  end_sec?: number;
+}): Promise<
+  ApiResult<{ source_path: string; output_path: string; output_bytes: number }>
+> {
+  return requestJson('/v1/media/video', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function runSummarizeEmailWorkflowApi(payload: {
+  file_paths: string[];
+  recipient: string;
+  platform: CommPlatform;
+}): Promise<ApiResult<{ task_id: string; approval_required: ApprovalRequest }>> {
+  return requestJson('/v1/workflows/summarize-email', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function runBatchCompressWorkflowApi(payload: {
+  image_paths: string[];
+  output_dir: string;
+  quality?: number;
+}): Promise<ApiResult<{ task_id: string; approval_required: ApprovalRequest }>> {
+  return requestJson('/v1/workflows/compress-images', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function listCommunicationAccounts(): Promise<
+  ApiResult<CommunicationAccount[]>
+> {
+  return requestJson<CommunicationAccount[]>('/v1/communication/accounts');
+}
+
+export async function draftCommunicationApi(payload: {
+  platform: CommPlatform;
+  recipient: string;
+  subject: string;
+  instruction: string;
+}): Promise<ApiResult<{ task_id: string; approval_required: ApprovalRequest }>> {
+  return requestJson('/v1/communication/draft', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function saveCommCredentialApi(
+  key: string,
+  value: string,
+): Promise<ApiResult<{ stored: string }>> {
+  return requestJson('/v1/communication/credentials', {
+    method: 'POST',
+    body: JSON.stringify({ key, value }),
+  });
+}
+
+export async function deleteCommCredentialApi(
+  key: string,
+): Promise<ApiResult<{ deleted: string }>> {
+  return requestJson(
+    `/v1/communication/credentials?key=${encodeURIComponent(key)}`,
+    { method: 'DELETE' },
+  );
+}
+
+export async function getSettingsApi(): Promise<ApiResult<AppSettings>> {
+  return requestJson<AppSettings>('/v1/settings');
+}
+
+export async function updateSettingsApi(
+  updates: Partial<
+    Pick<
+      AppSettings,
+      | 'theme'
+      | 'auto_index_authorized_folders'
+      | 'privacy_redact_logs'
+      | 'cloud_backup_enabled'
+    >
+  >,
+): Promise<ApiResult<AppSettings>> {
+  return requestJson<AppSettings>('/v1/settings', {
+    method: 'PUT',
+    body: JSON.stringify(updates),
+  });
+}

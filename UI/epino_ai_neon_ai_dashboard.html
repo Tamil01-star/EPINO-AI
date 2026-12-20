@@ -1,0 +1,927 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EPINO AI — Neon AI Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-outer-canvas': '#E8E3F5',
+        'light-outer-canvas-start': '#DCD4F0',
+        'light-outer-canvas-end': '#F0EDF7',
+        'light-surface-app': '#F4F3F8',
+        'light-on-surface-app': '#20202B',
+        'light-surface': '#F8F8FC',
+        'light-on-surface': '#20202B',
+        'light-surface-sidebar': '#EEEAF6',
+        'light-on-surface-sidebar': '#20202B',
+        'light-surface-secondary': '#F0EFF6',
+        'light-on-surface-secondary': '#20202B',
+        'light-surface-card': '#FFFFFF',
+        'light-on-surface-card': '#20202B',
+        'light-surface-card-hover': '#F6F3FB',
+        'light-on-surface-card-hover': '#20202B',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#20202B',
+        'light-border-subtle': '#E2DFEA',
+        'light-border-strong': '#D2CDDF',
+        'light-text-primary': '#20202B',
+        'light-text-secondary': '#626174',
+        'light-text-muted': '#858397',
+        'light-primary': '#7563CF',
+        'light-on-primary': '#FFFFFF',
+        'light-accent-coral': '#D94F7A',
+        'light-accent-coral-soft': '#FBE6ED',
+        'light-on-accent-coral-soft': '#B44265',
+        'light-accent-amber': '#B77A20',
+        'light-accent-amber-soft': '#FBF1DC',
+        'light-on-accent-amber-soft': '#97641A',
+        'light-accent-teal': '#168B73',
+        'light-accent-teal-soft': '#E1F4EF',
+        'light-on-accent-teal-soft': '#147B66',
+        'light-accent-blue': '#4D6FC6',
+        'dark-outer-canvas': '#40366F',
+        'dark-outer-canvas-start': '#51477E',
+        'dark-outer-canvas-end': '#29244B',
+        'dark-surface-app': '#090B12',
+        'dark-on-surface-app': '#F4F3F8',
+        'dark-surface': '#0D111B',
+        'dark-on-surface': '#F4F3F8',
+        'dark-surface-sidebar': '#11111B',
+        'dark-on-surface-sidebar': '#F4F3F8',
+        'dark-surface-secondary': '#151522',
+        'dark-on-surface-secondary': '#F4F3F8',
+        'dark-surface-card': '#1B1B2A',
+        'dark-on-surface-card': '#F4F3F8',
+        'dark-surface-card-hover': '#222235',
+        'dark-on-surface-card-hover': '#F4F3F8',
+        'dark-surface-elevated': '#242437',
+        'dark-on-surface-elevated': '#F4F3F8',
+        'dark-border-subtle': '#292A3A',
+        'dark-border-strong': '#38394B',
+        'dark-text-primary': '#F4F3F8',
+        'dark-text-secondary': '#A6A6B7',
+        'dark-text-muted': '#77788B',
+        'dark-primary': '#8D7CE8',
+        'dark-on-primary': '#090B12',
+        'dark-accent-coral': '#F36B91',
+        'dark-accent-coral-soft': '#4B2638',
+        'dark-on-accent-coral-soft': '#F36C91',
+        'dark-accent-amber': '#E9B454',
+        'dark-accent-amber-soft': '#493A25',
+        'dark-on-accent-amber-soft': '#E9B454',
+        'dark-accent-teal': '#45C7A6',
+        'dark-accent-teal-soft': '#203E3A',
+        'dark-on-accent-teal-soft': '#45C7A6',
+        'dark-accent-blue': '#6E8FE8',
+      },
+      borderRadius: {
+        'btn-sm': '5px',
+        'btn': '6px',
+        'card': '8px',
+        'panel': '10px',
+        'badge': '5px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit': '4px',
+        'xs': '4px',
+        'sm': '8px',
+        'panel-gap': '12px',
+        'card-pad-sm': '10px',
+        'card-pad': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'sidebar-w': '184px',
+        'topbar-h': '52px',
+        'input-h': '34px',
+        'inbox-w': '220px',
+        'timeline-w': '260px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'secondary': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'micro': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'page-title': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'section-title': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'card-title': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'secondary-md': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'secondary-sm': ['10px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'micro': ['9px', { lineHeight: '12px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .neon-frame {
+      background: radial-gradient(circle at 10% 8%, rgba(56, 189, 248, 0.22), transparent 34%),
+                  radial-gradient(circle at 90% 90%, rgba(168, 85, 247, 0.24), transparent 38%),
+                  radial-gradient(circle at 50% 40%, rgba(37, 99, 235, 0.14), transparent 55%),
+                  linear-gradient(135deg, #05091B 0%, #09102E 50%, #060B22 100%);
+    }
+    .neon-sidebar {
+      background: linear-gradient(180deg, rgba(14, 22, 58, 0.94) 0%, rgba(8, 13, 38, 0.97) 100%);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.14), 0 0 32px rgba(59, 130, 246, 0.22);
+    }
+    .neon-panel {
+      background: linear-gradient(180deg, rgba(14, 22, 58, 0.88) 0%, rgba(9, 14, 40, 0.94) 100%);
+      box-shadow: inset 0 1px 0 rgba(165, 180, 252, 0.18), 0 8px 28px rgba(4, 7, 24, 0.6);
+    }
+    .neon-prompt-ring {
+      background: linear-gradient(90deg, #c084fc 0%, #6366f1 35%, #38bdf8 70%, #a855f7 100%);
+      padding: 1.5px;
+      box-shadow: 0 0 26px rgba(139, 92, 246, 0.42), 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+    .orb-blend {
+      mask-image: radial-gradient(circle, black 84%, transparent 99%);
+      -webkit-mask-image: radial-gradient(circle, black 84%, transparent 99%);
+    }
+    .neon-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .neon-scroll::-webkit-scrollbar-track {
+      background: rgba(9, 16, 42, 0.35);
+      border-radius: 9999px;
+    }
+    .neon-scroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.45), rgba(168, 85, 247, 0.45));
+      border-radius: 9999px;
+    }
+    .neon-scroll::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.75), rgba(168, 85, 247, 0.75));
+    }
+  </style>
+</head>
+<body class="h-[1024px] overflow-hidden neon-frame text-[#F8FAFC] font-body antialiased flex flex-col p-1.5" data-stitch-vh="h-[1024px]===h-screen">
+
+  <!-- Root Dashboard Shell (fixed sidebar + fixed bottom bar, scrollable center) -->
+  <div class="w-full flex-1 min-h-0 flex flex-row gap-2 items-stretch">
+
+    <!-- Fixed Left Neon Sidebar -->
+    <aside class="w-[210px] lg:w-[224px] h-full shrink-0 neon-sidebar rounded-[16px] border border-[#38BDF8]/40 p-3 flex flex-col justify-between gap-2 overflow-y-auto neon-scroll">
+      <div class="flex flex-col gap-2">
+        <!-- Brand Logo & Title -->
+        <div class="flex flex-col items-center text-center pt-0.5 pb-2 border-b border-white/10">
+          <div class="w-[68px] h-[68px] rounded-full flex items-center justify-center relative mb-1">
+            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-[#38BDF8]/45 via-[#818CF8]/35 to-[#EC4899]/40 blur-md"></div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOxAbC6Hk9dMyVczU3ejuqF0_arWISHHmqM7zGCYlNbV7M6ZWcz6T3TaOJ4GOlRRvzk7H-w_vW6L0jVnuRy4ea3mrgCQzY8DjrsauSIm6UsZ2y6GB3LnPO-WybtmqJEK7RqoaEg610Ujy0bzlgor7Mq8HjbHr_f2yop6fGpvkcDbiRSRIY4B3GjCHLKDvy2L2TrjRjoUII7IbYSAcZZI7GtYXckLjWaG18hFLg9TbMwU0OyWWizHXwwpyg" alt="EPINO AI logo" class="relative w-[64px] h-[64px] rounded-full object-cover orb-blend">
+          </div>
+          <span class="font-title text-[18px] font-bold tracking-wide text-white leading-tight" data-design-text-token="section-title">EPINO AI</span>
+          <span class="font-secondary text-[10px] text-[#93C5FD] mt-0.5" data-design-text-token="secondary-sm">One Intelligence. Every Digital Task.</span>
+        </div>
+
+        <!-- 12 Navigation Items -->
+        <nav class="flex flex-col gap-0.5" aria-label="Primary Navigation">
+          <a href="#home" aria-current="page" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] bg-gradient-to-r from-[#2563EB] via-[#6366F1] to-[#A855F7] text-white shadow-[0_0_18px_rgba(99,102,241,0.65)] border border-[#60A5FA]/50">
+            <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="font-label text-[12.5px] font-semibold" data-design-text-token="label-md">Home</span>
+          </a>
+          <a href="#ai-assistant" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">AI Assistant</span>
+          </a>
+          <a href="#my-files" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">folder</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">My Files</span>
+          </a>
+          <a href="#documents" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">description</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">Documents</span>
+          </a>
+          <a href="#media-studio" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">smart_display</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">Media Studio</span>
+          </a>
+          <a href="#communication" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">sms</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">Communication</span>
+          </a>
+          <a href="#ai-workflows" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">account_tree</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">AI Workflows</span>
+          </a>
+          <a href="#knowledge-base" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">menu_book</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">Knowledge Base</span>
+          </a>
+          <a href="#task-history" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">history</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">Task History</span>
+          </a>
+          <a href="#model-manager" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">deployed_code</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">Model Manager</span>
+          </a>
+          <a href="#cloud-storage" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">cloud</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">Cloud Storage</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-2.5 px-3 py-1.5 rounded-[9px] text-[#CBD5E1] hover:bg-white/5 hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-[#A5B4FC]" aria-hidden="true">settings</span>
+            <span class="font-label text-[12.5px]" data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Upgrade to Pro Card -->
+      <div class="rounded-[14px] p-2.5 bg-gradient-to-b from-[#2E1065]/80 via-[#1E1B4B]/90 to-[#0F172A]/95 border border-[#A855F7]/50 shadow-[0_0_24px_rgba(168,85,247,0.28)] flex flex-col items-center text-center gap-1">
+        <div class="w-7 h-7 rounded-full bg-[#F59E0B]/25 border border-[#FBBF24]/60 flex items-center justify-center shadow-[0_0_14px_rgba(251,191,36,0.5)]">
+          <span class="material-symbols-outlined text-[16px] text-[#FBBF24]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+        </div>
+        <span class="font-title text-[13px] font-semibold text-white" data-design-text-token="card-title">Upgrade to Pro</span>
+        <p class="font-body text-[10.5px] text-[#C4B5FD] leading-snug" data-design-text-token="secondary-sm">Unlock more features and higher limits.</p>
+        <button type="button" class="mt-1 w-full py-1.5 px-3 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#A855F7] to-[#EC4899] text-white font-label text-[12px] font-semibold shadow-[0_0_18px_rgba(236,72,153,0.5)] hover:brightness-110 transition-all inline-flex items-center justify-center gap-1">
+          <span data-design-text-token="label-md">Go Pro</span>
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Right Shell -->
+    <div class="flex-1 h-full flex flex-col gap-2 min-w-0 min-h-0">
+
+      <!-- Scrollable In-Between Area (Top Header + Dashboard Content) -->
+      <div class="flex-1 min-h-0 overflow-y-scroll neon-scroll pr-1 flex flex-col gap-2">
+
+      <!-- Top Header Bar -->
+      <header class="h-[44px] shrink-0 neon-panel rounded-[14px] border border-[#38BDF8]/30 px-4 flex items-center justify-between gap-4">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="w-6 h-6 rounded-[7px] bg-[#2563EB]/30 border border-[#38BDF8]/50 flex items-center justify-center text-[#38BDF8] shadow-[0_0_10px_rgba(56,189,248,0.35)]">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          </span>
+          <span class="font-label text-[13px] font-semibold text-white" data-design-text-token="label-lg">EPINO AI</span>
+          <span class="text-[#64748B] text-[13px]" aria-hidden="true">&gt;</span>
+          <span class="font-body text-[13px] text-[#CBD5E1]" data-design-text-token="body-md">Dashboard</span>
+        </div>
+
+        <!-- Global Search Bar -->
+        <div class="flex-1 max-w-[440px] hidden sm:flex items-center relative">
+          <span class="material-symbols-outlined text-[16px] text-[#93C5FD] absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+          <input type="text" aria-label="Search anything" placeholder="Search anything... (files, tasks, commands)" class="w-full h-[30px] pl-10 pr-4 rounded-full bg-[#09102A]/95 border border-[#38BDF8]/35 text-[12px] text-white placeholder:text-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#38BDF8] shadow-[inset_0_0_12px_rgba(56,189,248,0.12)]">
+        </div>
+
+        <!-- Right Controls: Theme Icons, Bell, User Profile -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2">
+            <button type="button" aria-label="Light mode" class="text-[#FBBF24] hover:opacity-80">
+              <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">light_mode</span>
+            </button>
+            <button type="button" aria-label="Dark mode" class="w-6 h-6 rounded-full bg-[#2563EB]/45 border border-[#60A5FA]/50 text-[#93C5FD] flex items-center justify-center shadow-[0_0_10px_rgba(59,130,246,0.4)]">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dark_mode</span>
+            </button>
+          </div>
+
+          <button type="button" aria-label="Notifications" class="relative w-8 h-8 rounded-full bg-[#0F172A]/85 border border-white/15 flex items-center justify-center text-[#E2E8F0] hover:text-white">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">notifications</span>
+            <span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#EF4444] text-white text-[9.5px] font-bold flex items-center justify-center tabular-nums shadow-[0_0_8px_rgba(239,68,68,0.6)]">3</span>
+          </button>
+
+          <div class="flex items-center gap-2 pl-1">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAqsse2ghBbXBQ6GF6j6hi4LAWDB1RuIvyjzBDKUDj2-05RGR0vepU8TxFG1uEf_hfhSOfU9UXvgXntWPWM410zboIA8Rm0rhCbjrouoiqbifnVaXLbkgXFmVMxhiuZrtIcyRckex7SjL-UmP9i58BPPG59SJUnHhn2iLUXJETwtdTM8gHCJuPyRuMWRqg8rIbPVSeE9dVDTIwBdUg6SKft4x_hSzV1Y6LZaaAAk5JJZIP0yLsu" alt="Tamil Selvan" class="w-8 h-8 rounded-full object-cover border border-[#38BDF8]/60 shadow-[0_0_10px_rgba(56,189,248,0.35)]">
+            <div class="hidden md:flex flex-col leading-tight">
+              <span class="font-title text-[12px] font-semibold text-white" data-design-text-token="card-title">Tamil Selvan</span>
+              <span class="font-secondary text-[10px] text-[#94A3B8]" data-design-text-token="secondary-sm">Premium User</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-[#94A3B8]" aria-hidden="true">expand_more</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Grid -->
+      <div class="flex-1 grid grid-cols-1 xl:grid-cols-[1fr_344px] gap-2 items-stretch">
+
+        <!-- Center Column -->
+        <div class="flex flex-col gap-2.5 min-w-0">
+
+          <!-- Hero Welcome Banner -->
+          <section class="relative rounded-[16px] overflow-hidden border border-[#6366F1]/55 shadow-[0_0_32px_rgba(99,102,241,0.32)] h-[176px] flex items-center justify-between px-6 py-4">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJaOR8PwvCzZSyjBwZxRHkIJJMTxGh1YMjYiTAjNQHXimIVPTb-i64rYHL7MUJ44t8hJdo8QiiYOizW6ksgkSwpwSD8Kz7s26p3MYzxGxoUyaTXWV_BNjfHZ4NY_uc6_LWdLQjMRrmufXC47f9NyRIZMGfr9YCoAoYPFTjZtRHV0FdpHWxtpUsVXvS8LevgJafJArwM4ax4DsgOe_wTRcpQjnZjhR0ryk9xsew4qvqC4t3QQHk4fhlZ4Y" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover brightness-110 saturate-125">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#080D2A]/75 via-[#13194B]/35 to-transparent" aria-hidden="true"></div>
+
+            <!-- Left Welcome Copy -->
+            <div class="relative z-10 flex flex-col gap-1.5 max-w-[460px]">
+              <span class="font-body text-[15px] text-[#F1F5F9] inline-flex items-center gap-1.5" data-design-text-token="body-md">
+                Good Evening, Tamil Selvan!
+                <span class="material-symbols-outlined text-[16px] text-[#FBBF24]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">waving_hand</span>
+              </span>
+              <h1 class="font-title text-[34px] font-bold tracking-tight text-white leading-none" data-design-text-token="page-title">
+                Welcome to <span class="text-[#38BDF8] drop-shadow-[0_0_16px_rgba(56,189,248,0.75)]">EPINO AI</span>
+              </h1>
+              <p class="font-body text-[15px] text-[#E2E8F0]" data-design-text-token="body-md">Your local-first AI workspace</p>
+              <div class="mt-1 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#6D28D9]/75 via-[#4F46E5]/70 to-[#2563EB]/70 border border-[#A855F7]/65 w-fit shadow-[0_0_16px_rgba(139,92,246,0.45)]">
+                <span class="material-symbols-outlined text-[13px] text-[#F472B6]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">lock</span>
+                <span class="font-label text-[11.5px] font-medium text-white" data-design-text-token="secondary-sm">Private  •  Secure  •  Fast  •  Smart</span>
+              </div>
+            </div>
+
+            <!-- Right Holographic Orb & Quote -->
+            <div class="relative z-10 hidden sm:flex items-center gap-4">
+              <div class="w-[144px] h-[144px] rounded-full flex items-center justify-center relative">
+                <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-[#38BDF8]/50 via-[#818CF8]/45 to-[#EC4899]/50 blur-lg"></div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOxAbC6Hk9dMyVczU3ejuqF0_arWISHHmqM7zGCYlNbV7M6ZWcz6T3TaOJ4GOlRRvzk7H-w_vW6L0jVnuRy4ea3mrgCQzY8DjrsauSIm6UsZ2y6GB3LnPO-WybtmqJEK7RqoaEg610Ujy0bzlgor7Mq8HjbHr_f2yop6fGpvkcDbiRSRIY4B3GjCHLKDvy2L2TrjRjoUII7IbYSAcZZI7GtYXckLjWaG18hFLg9TbMwU0OyWWizHXwwpyg" alt="EPINO AI Hologram" class="relative w-[138px] h-[138px] rounded-full object-cover orb-blend">
+              </div>
+              <p class="hidden md:block font-body italic text-[13.5px] text-[#F1F5F9] leading-snug max-w-[115px]" data-design-text-token="body-sm">
+                “Smarter Tools.<br>Bigger Possibilities.”
+              </p>
+            </div>
+          </section>
+
+          <!-- 6 Quick Feature Cards Row -->
+          <section aria-label="Workspace Modules" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <!-- 1. Local AI -->
+            <a href="#ai-assistant" class="rounded-[14px] p-2.5 bg-gradient-to-br from-[#9333EA]/80 via-[#581C87]/85 to-[#1E093B]/95 border border-[#D946EF]/75 shadow-[inset_0_0_16px_rgba(217,70,239,0.38),0_0_24px_rgba(192,132,252,0.5)] flex flex-col justify-between h-[94px] hover:brightness-110 transition-all">
+              <div class="w-9 h-9 rounded-[9px] bg-white/15 border border-[#E879F9]/70 flex items-center justify-center text-white shadow-[0_0_14px_rgba(232,121,249,0.6)]">
+                <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">psychology</span>
+              </div>
+              <div>
+                <div class="font-title text-[13px] font-semibold text-white leading-tight" data-design-text-token="card-title">Local AI</div>
+                <div class="flex items-center justify-between text-[10px] text-[#F5D0FE] mt-0.5">
+                  <span data-design-text-token="secondary-sm">Chat &amp; Create</span>
+                  <span aria-hidden="true">&gt;</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- 2. Files & Folders -->
+            <a href="#my-files" class="rounded-[14px] p-2.5 bg-gradient-to-br from-[#2563EB]/85 via-[#1E3A8A]/85 to-[#0B173E]/95 border border-[#60A5FA]/75 shadow-[inset_0_0_16px_rgba(59,130,246,0.38),0_0_24px_rgba(59,130,246,0.5)] flex flex-col justify-between h-[94px] hover:brightness-110 transition-all">
+              <div class="w-9 h-9 rounded-[9px] bg-white/15 border border-[#93C5FD]/70 flex items-center justify-center text-white shadow-[0_0_14px_rgba(96,165,250,0.6)]">
+                <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder_open</span>
+              </div>
+              <div>
+                <div class="font-title text-[13px] font-semibold text-white leading-tight" data-design-text-token="card-title">Files &amp; Folders</div>
+                <div class="flex items-center justify-between text-[10px] text-[#DBEAFE] mt-0.5">
+                  <span data-design-text-token="secondary-sm">Manage Your Data</span>
+                  <span aria-hidden="true">&gt;</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- 3. Media Studio -->
+            <a href="#media-studio" class="rounded-[14px] p-2.5 bg-gradient-to-br from-[#F59E0B]/85 via-[#B45309]/85 to-[#3B1704]/95 border border-[#FBBF24]/80 shadow-[inset_0_0_16px_rgba(245,158,11,0.38),0_0_24px_rgba(245,158,11,0.5)] flex flex-col justify-between h-[94px] hover:brightness-110 transition-all">
+              <div class="w-9 h-9 rounded-[9px] bg-white/15 border border-[#FDE68A]/70 flex items-center justify-center text-white shadow-[0_0_14px_rgba(251,191,36,0.6)]">
+                <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_circle</span>
+              </div>
+              <div>
+                <div class="font-title text-[13px] font-semibold text-white leading-tight" data-design-text-token="card-title">Media Studio</div>
+                <div class="flex items-center justify-between text-[10px] text-[#FEF3C7] mt-0.5">
+                  <span data-design-text-token="secondary-sm">Edit &amp; Create</span>
+                  <span aria-hidden="true">&gt;</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- 4. Communication -->
+            <a href="#communication" class="rounded-[14px] p-2.5 bg-gradient-to-br from-[#10B981]/85 via-[#047857]/85 to-[#03261C]/95 border border-[#34D399]/75 shadow-[inset_0_0_16px_rgba(16,185,129,0.38),0_0_24px_rgba(16,185,129,0.5)] flex flex-col justify-between h-[94px] hover:brightness-110 transition-all">
+              <div class="w-9 h-9 rounded-[9px] bg-white/15 border border-[#6EE7B7]/70 flex items-center justify-center text-white shadow-[0_0_14px_rgba(52,211,153,0.6)]">
+                <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+              </div>
+              <div>
+                <div class="font-title text-[13px] font-semibold text-white leading-tight" data-design-text-token="card-title">Communication</div>
+                <div class="flex items-center justify-between text-[10px] text-[#D1FAE5] mt-0.5">
+                  <span data-design-text-token="secondary-sm">Messages &amp; Email</span>
+                  <span aria-hidden="true">&gt;</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- 5. Workflows -->
+            <a href="#ai-workflows" class="rounded-[14px] p-2.5 bg-gradient-to-br from-[#06B6D4]/85 via-[#0E7490]/85 to-[#062B38]/95 border border-[#22D3EE]/75 shadow-[inset_0_0_16px_rgba(6,182,212,0.38),0_0_24px_rgba(6,182,212,0.5)] flex flex-col justify-between h-[94px] hover:brightness-110 transition-all">
+              <div class="w-9 h-9 rounded-[9px] bg-white/15 border border-[#67E8F9]/70 flex items-center justify-center text-white shadow-[0_0_14px_rgba(34,211,238,0.6)]">
+                <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">hub</span>
+              </div>
+              <div>
+                <div class="font-title text-[13px] font-semibold text-white leading-tight" data-design-text-token="card-title">Workflows</div>
+                <div class="flex items-center justify-between text-[10px] text-[#CFFAFE] mt-0.5">
+                  <span data-design-text-token="secondary-sm">Automate Tasks</span>
+                  <span aria-hidden="true">&gt;</span>
+                </div>
+              </div>
+            </a>
+
+            <!-- 6. Knowledge Base -->
+            <a href="#knowledge-base" class="rounded-[14px] p-2.5 bg-gradient-to-br from-[#7C3AED]/85 via-[#4C1D95]/85 to-[#1E0845]/95 border border-[#A78BFA]/75 shadow-[inset_0_0_16px_rgba(139,92,246,0.38),0_0_24px_rgba(139,92,246,0.5)] flex flex-col justify-between h-[94px] hover:brightness-110 transition-all">
+              <div class="w-9 h-9 rounded-[9px] bg-white/15 border border-[#C4B5FD]/70 flex items-center justify-center text-white shadow-[0_0_14px_rgba(167,139,250,0.6)]">
+                <span class="material-symbols-outlined text-[19px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_stories</span>
+              </div>
+              <div>
+                <div class="font-title text-[13px] font-semibold text-white leading-tight" data-design-text-token="card-title">Knowledge Base</div>
+                <div class="flex items-center justify-between text-[10px] text-[#EDE9FE] mt-0.5">
+                  <span data-design-text-token="secondary-sm">Learn &amp; Search</span>
+                  <span aria-hidden="true">&gt;</span>
+                </div>
+              </div>
+            </a>
+          </section>
+
+          <!-- Middle 2-Column Split: Today's Tasks & Upcoming Schedule -->
+          <div class="flex-1 grid grid-cols-1 lg:grid-cols-[1.34fr_1fr] gap-2.5 items-stretch">
+
+            <!-- Today's Tasks -->
+            <section aria-label="Today&#39;s Tasks" class="neon-panel rounded-[16px] border border-[#38BDF8]/30 p-3.5 flex flex-col gap-2">
+              <header class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-[7px] bg-[#8B5CF6]/25 border border-[#A78BFA]/45 flex items-center justify-center text-[#C4B5FD]">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">assignment</span>
+                  </span>
+                  <h2 class="font-title text-[15px] font-semibold text-white" data-design-text-token="section-title">Today&#39;s Tasks</h2>
+                </div>
+                <a href="#task-history" class="text-[11px] text-[#CBD5E1] hover:text-white inline-flex items-center gap-1">
+                  <span data-design-text-token="secondary-md">View All</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </header>
+
+              <!-- Filter Pills -->
+              <div class="flex items-center gap-2">
+                <button type="button" data-task-tab="today" class="task-tab-btn px-3 py-1 rounded-full bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white text-[11.5px] font-medium shadow-[0_0_12px_rgba(139,92,246,0.45)]">Today (5)</button>
+                <button type="button" data-task-tab="upcoming" class="task-tab-btn px-3 py-1 rounded-full bg-[#0F172A]/85 border border-white/10 text-[#94A3B8] hover:text-white text-[11.5px] font-medium">Upcoming (3)</button>
+                <button type="button" data-task-tab="completed" class="task-tab-btn px-3 py-1 rounded-full bg-[#0F172A]/85 border border-white/10 text-[#94A3B8] hover:text-white text-[11.5px] font-medium">Completed (12)</button>
+              </div>
+
+              <!-- 5 Task Rows -->
+              <div class="flex-1 flex flex-col gap-2">
+                <div class="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#FB7185]/40 shadow-[inset_0_0_12px_rgba(244,63,94,0.16),0_4px_14px_rgba(244,63,94,0.22)] hover:border-[#FB7185]/70 transition-colors">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-[8px] bg-[#F43F5E]/25 border border-[#FB7185]/45 flex items-center justify-center text-[#FB7185] shrink-0">
+                      <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">picture_as_pdf</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white leading-tight" data-design-text-token="card-title">Summarize project PDF</div>
+                      <div class="font-body text-[10.5px] text-[#94A3B8] leading-tight mt-0.5" data-design-text-token="secondary-sm">Create a concise summary of project documentation.</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="inline-flex items-center gap-1 text-[10.5px] text-[#94A3B8] tabular-nums">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">schedule</span>10:00 AM
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#2563EB]/30 border border-[#3B82F6]/60 text-[#60A5FA] text-[10px] font-medium">In Progress</span>
+                    <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">more_horiz</span>
+                  </div>
+                </div>
+
+                <div class="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#60A5FA]/40 shadow-[inset_0_0_12px_rgba(59,130,246,0.16),0_4px_14px_rgba(59,130,246,0.22)] hover:border-[#60A5FA]/70 transition-colors">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-[8px] bg-[#3B82F6]/25 border border-[#60A5FA]/45 flex items-center justify-center text-[#60A5FA] shrink-0">
+                      <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white leading-tight" data-design-text-token="card-title">Search authorized folder</div>
+                      <div class="font-body text-[10.5px] text-[#94A3B8] leading-tight mt-0.5" data-design-text-token="secondary-sm">Find design assets and related files.</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="inline-flex items-center gap-1 text-[10.5px] text-[#94A3B8] tabular-nums">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">schedule</span>11:30 AM
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#D97706]/30 border border-[#F59E0B]/60 text-[#FBBF24] text-[10px] font-medium">Pending</span>
+                    <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">more_horiz</span>
+                  </div>
+                </div>
+
+                <div class="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#A78BFA]/40 shadow-[inset_0_0_12px_rgba(139,92,246,0.16),0_4px_14px_rgba(139,92,246,0.22)] hover:border-[#A78BFA]/70 transition-colors">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-[8px] bg-[#8B5CF6]/25 border border-[#A78BFA]/45 flex items-center justify-center text-[#C4B5FD] shrink-0">
+                      <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mic</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white leading-tight" data-design-text-token="card-title">Transcribe audio</div>
+                      <div class="font-body text-[10.5px] text-[#94A3B8] leading-tight mt-0.5" data-design-text-token="secondary-sm">Convert meeting audio to text.</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="inline-flex items-center gap-1 text-[10.5px] text-[#94A3B8] tabular-nums">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">schedule</span>2:00 PM
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#D97706]/30 border border-[#F59E0B]/60 text-[#FBBF24] text-[10px] font-medium">Pending</span>
+                    <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">more_horiz</span>
+                  </div>
+                </div>
+
+                <div class="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#FBBF24]/40 shadow-[inset_0_0_12px_rgba(245,158,11,0.16),0_4px_14px_rgba(245,158,11,0.22)] hover:border-[#FBBF24]/70 transition-colors">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-[8px] bg-[#F59E0B]/25 border border-[#FBBF24]/45 flex items-center justify-center text-[#FBBF24] shrink-0">
+                      <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mail</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white leading-tight" data-design-text-token="card-title">Prepare email draft</div>
+                      <div class="font-body text-[10.5px] text-[#94A3B8] leading-tight mt-0.5" data-design-text-token="secondary-sm">Draft a response to client.</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="inline-flex items-center gap-1 text-[10.5px] text-[#94A3B8] tabular-nums">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">schedule</span>4:30 PM
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#D97706]/30 border border-[#F59E0B]/60 text-[#FBBF24] text-[10px] font-medium">Pending</span>
+                    <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">more_horiz</span>
+                  </div>
+                </div>
+
+                <div class="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#34D399]/40 shadow-[inset_0_0_12px_rgba(16,185,129,0.16),0_4px_14px_rgba(16,185,129,0.22)] hover:border-[#34D399]/70 transition-colors">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-[8px] bg-[#10B981]/25 border border-[#34D399]/45 flex items-center justify-center text-[#34D399] shrink-0">
+                      <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">image</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white leading-tight" data-design-text-token="card-title">Generate image</div>
+                      <div class="font-body text-[10.5px] text-[#94A3B8] leading-tight mt-0.5" data-design-text-token="secondary-sm">Create a banner for the project.</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="inline-flex items-center gap-1 text-[10.5px] text-[#94A3B8] tabular-nums">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">schedule</span>6:00 PM
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#0891B2]/30 border border-[#06B6D4]/60 text-[#22D3EE] text-[10px] font-medium">Scheduled</span>
+                    <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">more_horiz</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Upcoming Schedule -->
+            <section aria-label="Upcoming Schedule" class="neon-panel rounded-[16px] border border-[#38BDF8]/30 p-3.5 flex flex-col gap-2">
+              <header class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-[7px] bg-[#3B82F6]/25 border border-[#60A5FA]/45 flex items-center justify-center text-[#93C5FD]">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_month</span>
+                  </span>
+                  <h2 class="font-title text-[15px] font-semibold text-white" data-design-text-token="section-title">Upcoming Schedule</h2>
+                </div>
+                <a href="#calendar" class="text-[11px] text-[#CBD5E1] hover:text-white inline-flex items-center gap-1">
+                  <span data-design-text-token="secondary-md">View Calendar</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </header>
+
+              <div class="flex-1 flex flex-col gap-2">
+                <div class="flex-1 flex items-center justify-between gap-2.5 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#A78BFA]/40 shadow-[inset_0_0_12px_rgba(139,92,246,0.16),0_4px_14px_rgba(139,92,246,0.22)]">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 py-1 rounded-[8px] bg-gradient-to-b from-[#7C3AED] to-[#4C1D95] border border-[#A78BFA]/60 flex flex-col items-center leading-tight shrink-0">
+                      <span class="text-[9px] text-[#EDE9FE]">Dec</span>
+                      <span class="text-[13px] font-bold text-white tabular-nums">17</span>
+                    </div>
+                    <div class="w-7 h-7 rounded-[7px] bg-[#8B5CF6]/25 flex items-center justify-center text-[#C4B5FD] shrink-0">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">psychology</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white truncate" data-design-text-token="card-title">Team Meeting</div>
+                      <div class="font-secondary text-[10.5px] text-[#94A3B8] tabular-nums" data-design-text-token="secondary-sm">10:00 AM - 11:00 AM</div>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">chevron_right</span>
+                </div>
+
+                <div class="flex-1 flex items-center justify-between gap-2.5 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#60A5FA]/40 shadow-[inset_0_0_12px_rgba(59,130,246,0.16),0_4px_14px_rgba(59,130,246,0.22)]">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 py-1 rounded-[8px] bg-gradient-to-b from-[#2563EB] to-[#1E3A8A] border border-[#60A5FA]/60 flex flex-col items-center leading-tight shrink-0">
+                      <span class="text-[9px] text-[#DBEAFE]">Dec</span>
+                      <span class="text-[13px] font-bold text-white tabular-nums">17</span>
+                    </div>
+                    <div class="w-7 h-7 rounded-[7px] bg-[#3B82F6]/25 flex items-center justify-center text-[#93C5FD] shrink-0">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">co_present</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white truncate" data-design-text-token="card-title">Client Presentation</div>
+                      <div class="font-secondary text-[10.5px] text-[#94A3B8] tabular-nums" data-design-text-token="secondary-sm">2:00 PM - 3:00 PM</div>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">chevron_right</span>
+                </div>
+
+                <div class="flex-1 flex items-center justify-between gap-2.5 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#34D399]/40 shadow-[inset_0_0_12px_rgba(16,185,129,0.16),0_4px_14px_rgba(16,185,129,0.22)]">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 py-1 rounded-[8px] bg-gradient-to-b from-[#10B981] to-[#064E3B] border border-[#34D399]/60 flex flex-col items-center leading-tight shrink-0">
+                      <span class="text-[9px] text-[#D1FAE5]">Dec</span>
+                      <span class="text-[13px] font-bold text-white tabular-nums">18</span>
+                    </div>
+                    <div class="w-7 h-7 rounded-[7px] bg-[#10B981]/25 flex items-center justify-center text-[#6EE7B7] shrink-0">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">rate_review</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white truncate" data-design-text-token="card-title">Project Review</div>
+                      <div class="font-secondary text-[10.5px] text-[#94A3B8] tabular-nums" data-design-text-token="secondary-sm">11:00 AM - 12:00 PM</div>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">chevron_right</span>
+                </div>
+
+                <div class="flex-1 flex items-center justify-between gap-2.5 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#FBBF24]/40 shadow-[inset_0_0_12px_rgba(245,158,11,0.16),0_4px_14px_rgba(245,158,11,0.22)]">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 py-1 rounded-[8px] bg-gradient-to-b from-[#F59E0B] to-[#92400E] border border-[#FBBF24]/60 flex flex-col items-center leading-tight shrink-0">
+                      <span class="text-[9px] text-[#FEF3C7]">Dec</span>
+                      <span class="text-[13px] font-bold text-white tabular-nums">19</span>
+                    </div>
+                    <div class="w-7 h-7 rounded-[7px] bg-[#F59E0B]/25 flex items-center justify-center text-[#FCD34D] shrink-0">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">trending_up</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white truncate" data-design-text-token="card-title">Content Creation</div>
+                      <div class="font-secondary text-[10.5px] text-[#94A3B8] tabular-nums" data-design-text-token="secondary-sm">10:00 AM - 11:30 AM</div>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">chevron_right</span>
+                </div>
+
+                <div class="flex-1 flex items-center justify-between gap-2.5 px-3 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#22D3EE]/40 shadow-[inset_0_0_12px_rgba(6,182,212,0.16),0_4px_14px_rgba(6,182,212,0.22)]">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 py-1 rounded-[8px] bg-gradient-to-b from-[#06B6D4] to-[#155E75] border border-[#22D3EE]/60 flex flex-col items-center leading-tight shrink-0">
+                      <span class="text-[9px] text-[#CFFAFE]">Dec</span>
+                      <span class="text-[13px] font-bold text-white tabular-nums">20</span>
+                    </div>
+                    <div class="w-7 h-7 rounded-[7px] bg-[#06B6D4]/25 flex items-center justify-center text-[#67E8F9] shrink-0">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_upload</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-title text-[12.5px] font-semibold text-white truncate" data-design-text-token="card-title">System Backup</div>
+                      <div class="font-secondary text-[10.5px] text-[#94A3B8] tabular-nums" data-design-text-token="secondary-sm">9:00 AM - 10:00 AM</div>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-[16px] text-[#64748B]" aria-hidden="true">chevron_right</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Right Column: System Status, Quick Actions, Recent Activity -->
+        <aside class="flex flex-col gap-2.5">
+
+          <!-- System Status -->
+          <section aria-label="System Status" class="neon-panel rounded-[16px] border border-[#38BDF8]/30 p-3 flex flex-col gap-2">
+            <header class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#10B981]/25 border border-[#34D399]/55 flex items-center justify-center text-[#34D399]">
+                  <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">radar</span>
+                </span>
+                <h2 class="font-title text-[14px] font-semibold text-white" data-design-text-token="section-title">System Status</h2>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#065F46]/70 border border-[#10B981]/55 text-[#34D399] text-[10.5px] font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>Online
+              </span>
+            </header>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-[11px] p-2.5 bg-gradient-to-br from-[#065F46]/75 to-[#062E28]/90 border border-[#10B981]/60 flex items-center gap-2 shadow-[inset_0_0_14px_rgba(16,185,129,0.28),0_0_16px_rgba(16,185,129,0.32)]">
+                <div class="w-8 h-8 rounded-full bg-[#10B981]/25 border border-[#34D399]/60 flex items-center justify-center text-[#34D399] shrink-0">
+                  <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">psychology</span>
+                </div>
+                <div class="leading-tight min-w-0">
+                  <div class="text-[11.5px] font-semibold text-white">Local AI</div>
+                  <div class="text-[10px] text-[#34D399]">Ready</div>
+                  <div class="text-[9.5px] text-[#A7F3D0]">4 Models</div>
+                </div>
+              </div>
+
+              <div class="rounded-[11px] p-2.5 bg-gradient-to-br from-[#1E40AF]/75 to-[#0B1D4E]/90 border border-[#38BDF8]/60 flex items-center gap-2 shadow-[inset_0_0_14px_rgba(56,189,248,0.28),0_0_16px_rgba(56,189,248,0.32)]">
+                <div class="w-8 h-8 rounded-full bg-[#3B82F6]/25 border border-[#60A5FA]/60 flex items-center justify-center text-[#38BDF8] shrink-0">
+                  <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">cloud</span>
+                </div>
+                <div class="leading-tight min-w-0">
+                  <div class="text-[11.5px] font-semibold text-white">Cloud Services</div>
+                  <div class="text-[10px] text-[#38BDF8]">Optional</div>
+                  <div class="text-[9.5px] text-[#BFDBFE]">Connected</div>
+                </div>
+              </div>
+
+              <div class="rounded-[11px] p-2.5 bg-gradient-to-br from-[#5B21B6]/70 to-[#1E0E45]/90 border border-[#8B5CF6]/60 flex flex-col gap-1.5 shadow-[inset_0_0_14px_rgba(139,92,246,0.28),0_0_16px_rgba(139,92,246,0.32)]">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-full bg-[#8B5CF6]/25 border border-[#A78BFA]/60 flex items-center justify-center text-[#C4B5FD] shrink-0">
+                    <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">database</span>
+                  </div>
+                  <div class="leading-tight min-w-0">
+                    <div class="text-[11.5px] font-semibold text-white">Storage</div>
+                    <div class="text-[9.5px] text-[#DDD6FE] tabular-nums">42.6 GB / 100 GB</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <div class="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
+                    <div class="h-full w-[58%] rounded-full bg-gradient-to-r from-[#A855F7] to-[#38BDF8]"></div>
+                  </div>
+                  <span class="text-[9.5px] text-[#EDE9FE] tabular-nums">58%</span>
+                </div>
+              </div>
+
+              <div class="rounded-[11px] p-2.5 bg-gradient-to-br from-[#065F46]/75 to-[#062E28]/90 border border-[#10B981]/60 flex items-center gap-2 shadow-[inset_0_0_14px_rgba(16,185,129,0.28),0_0_16px_rgba(16,185,129,0.32)]">
+                <div class="w-8 h-8 rounded-full bg-[#10B981]/25 border border-[#34D399]/60 flex items-center justify-center text-[#34D399] shrink-0">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">wifi</span>
+                </div>
+                <div class="leading-tight min-w-0">
+                  <div class="text-[11.5px] font-semibold text-white">Internet</div>
+                  <div class="text-[10px] text-[#34D399]">Connected</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Actions -->
+          <section aria-label="Quick Actions" class="neon-panel rounded-[16px] border border-[#38BDF8]/30 p-3 flex flex-col gap-2">
+            <header class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#8B5CF6]/25 border border-[#A78BFA]/45 flex items-center justify-center text-[#C4B5FD]">
+                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+              </span>
+              <h2 class="font-title text-[14px] font-semibold text-white" data-design-text-token="section-title">Quick Actions</h2>
+            </header>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" class="quick-action-btn flex items-center justify-between px-2.5 py-2 rounded-[10px] bg-gradient-to-r from-[#BE123C]/80 to-[#4C0519]/90 border border-[#FB7185]/70 text-white hover:brightness-110 shadow-[inset_0_0_12px_rgba(244,63,94,0.28),0_0_16px_rgba(244,63,94,0.35)]">
+                <span class="flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[15px] text-[#FDA4AF]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">picture_as_pdf</span>
+                  Summarize PDF
+                </span>
+                <span class="text-[#FECDD3] text-[10px]" aria-hidden="true">&gt;</span>
+              </button>
+
+              <button type="button" class="quick-action-btn flex items-center justify-between px-2.5 py-2 rounded-[10px] bg-gradient-to-r from-[#1D4ED8]/80 to-[#0F172A]/90 border border-[#60A5FA]/70 text-white hover:brightness-110 shadow-[inset_0_0_12px_rgba(59,130,246,0.28),0_0_16px_rgba(59,130,246,0.35)]">
+                <span class="flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[15px] text-[#93C5FD]" aria-hidden="true">search</span>
+                  Search Files
+                </span>
+                <span class="text-[#DBEAFE] text-[10px]" aria-hidden="true">&gt;</span>
+              </button>
+
+              <button type="button" class="quick-action-btn flex items-center justify-between px-2.5 py-2 rounded-[10px] bg-gradient-to-r from-[#6D28D9]/80 to-[#2E1065]/90 border border-[#A78BFA]/70 text-white hover:brightness-110 shadow-[inset_0_0_12px_rgba(139,92,246,0.28),0_0_16px_rgba(139,92,246,0.35)]">
+                <span class="flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[15px] text-[#DDD6FE]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mic</span>
+                  Transcribe Audio
+                </span>
+                <span class="text-[#EDE9FE] text-[10px]" aria-hidden="true">&gt;</span>
+              </button>
+
+              <button type="button" class="quick-action-btn flex items-center justify-between px-2.5 py-2 rounded-[10px] bg-gradient-to-r from-[#D97706]/80 to-[#451A03]/90 border border-[#FBBF24]/70 text-white hover:brightness-110 shadow-[inset_0_0_12px_rgba(245,158,11,0.28),0_0_16px_rgba(245,158,11,0.35)]">
+                <span class="flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[15px] text-[#FDE68A]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mail</span>
+                  Draft Email
+                </span>
+                <span class="text-[#FEF3C7] text-[10px]" aria-hidden="true">&gt;</span>
+              </button>
+
+              <button type="button" class="quick-action-btn flex items-center justify-between px-2.5 py-2 rounded-[10px] bg-gradient-to-r from-[#059669]/80 to-[#022C22]/90 border border-[#34D399]/70 text-white hover:brightness-110 shadow-[inset_0_0_12px_rgba(16,185,129,0.28),0_0_16px_rgba(16,185,129,0.35)]">
+                <span class="flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[15px] text-[#A7F3D0]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">image</span>
+                  Generate Image
+                </span>
+                <span class="text-[#D1FAE5] text-[10px]" aria-hidden="true">&gt;</span>
+              </button>
+
+              <button type="button" class="quick-action-btn flex items-center justify-between px-2.5 py-2 rounded-[10px] bg-gradient-to-r from-[#0D9488]/80 to-[#042F2E]/90 border border-[#2DD4BF]/70 text-white hover:brightness-110 shadow-[inset_0_0_12px_rgba(20,184,166,0.28),0_0_16px_rgba(20,184,166,0.35)]">
+                <span class="flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[15px] text-[#99F6E4]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat</span>
+                  Open WhatsApp
+                </span>
+                <span class="text-[#CCFBF1] text-[10px]" aria-hidden="true">&gt;</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Recent Activity -->
+          <section aria-label="Recent Activity" class="flex-1 neon-panel rounded-[16px] border border-[#38BDF8]/30 p-3 flex flex-col gap-2">
+            <header class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#3B82F6]/25 border border-[#60A5FA]/45 flex items-center justify-center text-[#93C5FD]">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">history</span>
+                </span>
+                <h2 class="font-title text-[14px] font-semibold text-white" data-design-text-token="section-title">Recent Activity</h2>
+              </div>
+              <a href="#task-history" class="text-[11px] text-[#CBD5E1] hover:text-white inline-flex items-center gap-1">
+                <span data-design-text-token="secondary-md">View All</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </header>
+
+            <div class="flex-1 flex flex-col gap-2">
+              <div class="flex-1 flex items-center justify-between gap-2 px-2.5 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#FB7185]/40 shadow-[inset_0_0_12px_rgba(244,63,94,0.16),0_4px_14px_rgba(244,63,94,0.22)]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-[8px] bg-[#F43F5E]/25 border border-[#FB7185]/45 flex items-center justify-center text-[#FB7185] shrink-0">
+                    <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">picture_as_pdf</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-title text-[12px] font-semibold text-white truncate">PDF summarized</div>
+                    <div class="font-secondary text-[10px] text-[#94A3B8] truncate">Project_Report.pdf</div>
+                  </div>
+                </div>
+                <span class="text-[10px] text-[#94A3B8] shrink-0">2m ago &gt;</span>
+              </div>
+
+              <div class="flex-1 flex items-center justify-between gap-2 px-2.5 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#60A5FA]/40 shadow-[inset_0_0_12px_rgba(59,130,246,0.16),0_4px_14px_rgba(59,130,246,0.22)]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-[8px] bg-[#3B82F6]/25 border border-[#60A5FA]/45 flex items-center justify-center text-[#60A5FA] shrink-0">
+                    <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-title text-[12px] font-semibold text-white truncate">Folder searched</div>
+                    <div class="font-secondary text-[10px] text-[#94A3B8] truncate">Design Assets</div>
+                  </div>
+                </div>
+                <span class="text-[10px] text-[#94A3B8] shrink-0">12m ago &gt;</span>
+              </div>
+
+              <div class="flex-1 flex items-center justify-between gap-2 px-2.5 py-2 rounded-[10px] bg-[#0B1330]/95 border border-[#FBBF24]/40 shadow-[inset_0_0_12px_rgba(245,158,11,0.16),0_4px_14px_rgba(245,158,11,0.22)]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-[8px] bg-[#F59E0B]/25 border border-[#FBBF24]/45 flex items-center justify-center text-[#FBBF24] shrink-0">
+                    <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mail</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-title text-[12px] font-semibold text-white truncate">Email drafted</div>
+                    <div class="font-secondary text-[10px] text-[#94A3B8] truncate">Client_Update</div>
+                  </div>
+                </div>
+                <span class="text-[10px] text-[#94A3B8] shrink-0">25m ago &gt;</span>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+      </div>
+
+      <!-- Fixed Bottom Full-Width Neon AI Prompt Bar -->
+      <div class="shrink-0 z-30 neon-prompt-ring rounded-full">
+        <form id="neon-prompt-form" class="w-full h-[44px] rounded-full bg-[#09102A]/95 px-2.5 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#38BDF8]/35 to-[#A855F7]/45 border border-[#38BDF8]/60 flex items-center justify-center text-[#38BDF8] shrink-0 shadow-[0_0_14px_rgba(56,189,248,0.5)]">
+            <span class="material-symbols-outlined text-[17px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+          </div>
+          <input id="neon-prompt-input" type="text" aria-label="Ask EPINO AI" placeholder="Ask EPINO AI to do anything... (e.g. &#34;Summarize this PDF&#34;, &#34;Send a WhatsApp message&#34;, &#34;Create a presentation&#34;)" class="flex-1 bg-transparent border-none text-[13px] text-white placeholder:text-[#94A3B8] focus:ring-0 focus:outline-none">
+          <button type="button" aria-label="Attach file" class="w-8 h-8 rounded-full hover:bg-white/10 text-[#CBD5E1] flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">attach_file</span>
+          </button>
+          <button type="button" aria-label="Voice input" class="w-8 h-8 rounded-full hover:bg-white/10 text-[#CBD5E1] flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">mic</span>
+          </button>
+          <button type="submit" class="h-[34px] px-5 rounded-full bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#C084FC] text-white font-label text-[12.5px] font-semibold shadow-[0_0_18px_rgba(124,58,237,0.6)] hover:brightness-110 transition-all inline-flex items-center gap-1.5 shrink-0">
+            <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">send</span>
+            <span>Send</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabButtons = document.querySelectorAll('.task-tab-btn');
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabButtons.forEach((b) => {
+            b.className = 'task-tab-btn px-3 py-1 rounded-full bg-[#0F172A]/85 border border-white/10 text-[#94A3B8] hover:text-white text-[11.5px] font-medium';
+          });
+          btn.className = 'task-tab-btn px-3 py-1 rounded-full bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white text-[11.5px] font-medium shadow-[0_0_12px_rgba(139,92,246,0.45)]';
+        });
+      });
+
+      const quickActionBtns = document.querySelectorAll('.quick-action-btn');
+      const promptInput = document.getElementById('neon-prompt-input');
+      quickActionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (promptInput) {
+            promptInput.value = btn.textContent.replace('>', '').trim() + '...';
+            promptInput.focus();
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

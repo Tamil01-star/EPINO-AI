@@ -1,0 +1,56 @@
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend Build & TypeScript Cache
+frontend/dist/
+dist/
+build/
+*.tsbuildinfo
+.vite/
+coverage/
+
+# Tauri / Rust Build Artifacts
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+
+# Local Runtime Data & Vector Indexes
+local_data/*
+!local_data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Large Model Weights & Checkpoints (keep README)
+models/umicon-2.0/*
+!models/umicon-2.0/README.md
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.gguf
+*.onnx
+
+# Local Pre-Edit UI Backup (originals are tracked in UI/)
+docs/ui_backup/
+
+# Secrets & Environment Variables (never commit)
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
