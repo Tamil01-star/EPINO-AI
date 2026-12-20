@@ -29,6 +29,7 @@ import {
   openNativeAuthorizedFile,
   pickAuthorizedFolderNative,
   revokeNativeFolder,
+  setNativeFolderAccess,
 } from './services/tauriBridge';
 import type {
   AppSettings,
@@ -221,6 +222,18 @@ export function App() {
     }
   };
 
+  const handleToggleFolderReadOnly = async (path: string, nextReadOnly: boolean) => {
+    if (isTauriRuntime()) {
+      await setNativeFolderAccess(path, nextReadOnly);
+    }
+    const res = await authorizeFolderApi(path, nextReadOnly);
+    if (res.ok) {
+      setFolders((prev) => [res.data, ...prev.filter((f) => f.path !== res.data.path)]);
+    } else {
+      setBackendError(res.error);
+    }
+  };
+
   return (
     <div className="h-screen overflow-hidden neon-frame font-body antialiased flex flex-col p-1.5">
       <div className="w-full flex-1 min-h-0 flex flex-row gap-2 items-stretch">
@@ -263,6 +276,9 @@ export function App() {
                 folders={folders}
                 filesByFolder={filesByFolder}
                 onAuthorizeFolder={(manual) => void handleAuthorizeFolder(manual)}
+                onToggleFolderReadOnly={(path, nextReadOnly) =>
+                  void handleToggleFolderReadOnly(path, nextReadOnly)
+                }
                 onRevokeFolder={(path) => void handleRevokeFolder(path)}
                 onSelectFolderBrowse={(path) => {
                   if (isTauriRuntime()) {

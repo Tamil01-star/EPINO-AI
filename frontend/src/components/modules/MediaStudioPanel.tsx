@@ -3,6 +3,7 @@ import {
   ocrImageApi,
   processImageApi,
   processVideoApi,
+  synthesizeTtsApi,
   transcribeAudioApi,
 } from '../../services/api';
 import type { EpinoError } from '../../types/epino';
@@ -17,6 +18,7 @@ export function MediaStudioPanel({ onError }: MediaStudioPanelProps) {
   const [outputPath, setOutputPath] = useState('');
   const [quality, setQuality] = useState(80);
   const [videoOp, setVideoOp] = useState<'trim' | 'extract_audio' | 'convert'>('convert');
+  const [ttsText, setTtsText] = useState('');
   const [busy, setBusy] = useState(false);
   const [resultText, setResultText] = useState('');
 
@@ -55,6 +57,15 @@ export function MediaStudioPanel({ onError }: MediaStudioPanelProps) {
     setResultText(
       `[${res.data.language}, ${res.data.duration_sec.toFixed(1)}s]\n${res.data.transcript}`,
     );
+  };
+
+  const handleTtsRun = async () => {
+    if (!ttsText.trim() || !outputPath.trim()) return;
+    setBusy(true);
+    const res = await synthesizeTtsApi(ttsText.trim(), outputPath.trim());
+    setBusy(false);
+    if (!res.ok) return onError(res.error);
+    setResultText(`Synthesized local speech WAV: ${res.data.output_path} (${res.data.output_bytes} bytes)`);
   };
 
   const handleVideoRun = async () => {
@@ -104,15 +115,17 @@ export function MediaStudioPanel({ onError }: MediaStudioPanelProps) {
           className="w-full h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] px-3 text-[var(--text-primary)]"
         />
 
-        {tab !== 'audio' ? (
-          <input
-            type="text"
-            value={outputPath}
-            onChange={(e) => setOutputPath(e.target.value)}
-            placeholder="Output path inside writable authorized folder..."
-            className="w-full h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] px-3 text-[var(--text-primary)]"
-          />
-        ) : null}
+        <input
+          type="text"
+          value={outputPath}
+          onChange={(e) => setOutputPath(e.target.value)}
+          placeholder={
+            tab === 'audio'
+              ? 'Output .wav path inside writable authorized folder (for TTS)...'
+              : 'Output path inside writable authorized folder...'
+          }
+          className="w-full h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] px-3 text-[var(--text-primary)]"
+        />
 
         {tab === 'image' ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -147,14 +160,35 @@ export function MediaStudioPanel({ onError }: MediaStudioPanelProps) {
         ) : null}
 
         {tab === 'audio' ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void handleAudioRun()}
-            className="px-3.5 py-1.5 rounded-[8px] bg-[#6366F1] text-white font-medium disabled:opacity-50"
-          >
-            {busy ? 'Transcribing...' : 'Transcribe Audio Locally'}
-          </button>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={busy || !sourcePath.trim()}
+                onClick={() => void handleAudioRun()}
+                className="px-3.5 py-1.5 rounded-[8px] bg-[#6366F1] text-white font-medium disabled:opacity-50"
+              >
+                {busy ? 'Transcribing...' : 'Transcribe Audio Locally'}
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[var(--border-subtle)]">
+              <input
+                type="text"
+                value={ttsText}
+                onChange={(e) => setTtsText(e.target.value)}
+                placeholder="Text to synthesize offline (local TTS WAV)..."
+                className="flex-1 min-w-[200px] h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] px-3 text-[var(--text-primary)]"
+              />
+              <button
+                type="button"
+                disabled={busy || !ttsText.trim() || !outputPath.trim()}
+                onClick={() => void handleTtsRun()}
+                className="px-3.5 py-1.5 rounded-[8px] border border-[var(--border-strong)] text-[var(--text-primary)] disabled:opacity-50"
+              >
+                Synthesize Speech (TTS)
+              </button>
+            </div>
+          </div>
         ) : null}
 
         {tab === 'video' ? (

@@ -21,6 +21,7 @@ from app.core.schemas import (
     FolderIndexRequest,
     ImageProcessRequest,
     MediaPathRequest,
+    MediaTtsRequest,
     MemoryRequest,
     PlanRequest,
     ReasonRequest,
@@ -42,6 +43,7 @@ from app.media_processor.service import (
     compress_or_convert_image,
     extract_image_ocr,
     run_ffmpeg_media_op,
+    synthesize_speech_local,
     transcribe_audio_local,
 )
 from app.memory_engine.rag import knowledge_base
@@ -205,6 +207,11 @@ async def ocr_image(req: MediaPathRequest) -> ApiEnvelope:
 @router.post("/media/transcribe", response_model=ApiEnvelope)
 async def transcribe_audio(req: MediaPathRequest) -> ApiEnvelope:
     return ApiEnvelope(status="success", data=transcribe_audio_local(req.source_path))
+
+
+@router.post("/media/tts", response_model=ApiEnvelope)
+async def tts_audio(req: MediaTtsRequest) -> ApiEnvelope:
+    return ApiEnvelope(status="success", data=synthesize_speech_local(req.text, req.output_path))
 
 
 @router.post("/media/video", response_model=ApiEnvelope)

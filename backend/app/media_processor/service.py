@@ -144,6 +144,41 @@ def transcribe_audio_local(source_path: str, model_size: str = "base") -> dict[s
     }
 
 
+def synthesize_speech_local(text: str, output_path: str) -> dict[str, Any]:
+    """Offline text-to-speech via pyttsx3 writing WAV into an authorized writable folder."""
+    dst_parent = validate_authorized_path(str(Path(output_path).parent), require_write=True)
+    dst = dst_parent / Path(output_path).name
+    if dst.suffix.lower() not in (".wav", ".mp3", ".aiff"):
+        dst = dst.with_suffix(".wav")
+    try:
+        import pyttsx3
+    except ImportError as exc:
+        raise EpinoAppException(
+            EpinoError(
+                code=EpinoErrorCode.MEDIA_PROCESSING_FAILED,
+                user_message="pyttsx3 is not installed for local text-to-speech.",
+                remediation="Install pyttsx3 from backend/requirements.txt.",
+                retryable=False,
+            ),
+            status_code=500,
+        ) from exc
+
+    engine = pyttsx3.init()
+    engine.save_to_file(text, str(dst))
+    engine.runAndWait()
+    if not dst.exists():
+        raise EpinoAppException(
+            EpinoError(
+                code=EpinoErrorCode.MEDIA_PROCESSING_FAILED,
+                user_message=f"Local TTS did not produce output file '{dst}'.",
+                remediation="Verify Windows SAPI5 voice availability and folder write permission.",
+                retryable=False,
+            ),
+            status_code=500,
+        )
+    return {"output_path": str(dst), "output_bytes": dst.stat().st_size}
+
+
 def run_ffmpeg_media_op(
     source_path: str,
     output_path: str,

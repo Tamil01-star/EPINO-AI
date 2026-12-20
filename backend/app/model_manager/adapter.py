@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -121,6 +122,57 @@ class TransformersUniconAdapter(UniconModelAdapter):
         return str(self._tokenizer.decode(output_ids[0], skip_special_tokens=True))
 
 
+class LlamaCppUniconAdapter(UniconModelAdapter):
+    """Local llama.cpp GGUF adapter for models/unicon-2.0/."""
+
+    def __init__(self, model_dir: str) -> None:
+        self._model_dir = Path(model_dir)
+        self._llm: Any = None
+        self.loaded = False
+
+    async def load(self) -> None:
+        try:
+            from llama_cpp import Llama
+        except ImportError as exc:
+            raise EpinoAppException(
+                EpinoError(
+                    code=EpinoErrorCode.MODEL_LOAD_FAILED,
+                    user_message="llama-cpp-python package is not installed for .gguf inference.",
+                    remediation="Install llama-cpp-python or use a Modelfile (Ollama) / Hugging Face weights.",
+                    retryable=False,
+                ),
+                status_code=503,
+            ) from exc
+
+        gguf_files = sorted(self._model_dir.rglob("*.gguf"))
+        if not gguf_files:
+            raise EpinoAppException(
+                EpinoError(
+                    code=EpinoErrorCode.MODEL_UNAVAILABLE,
+                    user_message="No .gguf weight file found in models/unicon-2.0/.",
+                    remediation="Place a UNICON 2.0 .gguf file in models/unicon-2.0/.",
+                    retryable=False,
+                ),
+                status_code=503,
+            )
+        self._llm = Llama(model_path=str(gguf_files[0]), n_ctx=4096, verbose=False)
+        self.loaded = True
+
+    async def unload(self) -> None:
+        self._llm = None
+        self.loaded = False
+
+    async def generate(self, prompt: str, system_prompt: str = "") -> str:
+        if not self.loaded or self._llm is None:
+            await self.load()
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+        res = self._llm.create_chat_completion(messages=messages, max_tokens=512)
+        return str(res["choices"][0]["message"]["content"])
+
+
 class UniconModelManager:
     """Truthful manager for local UNICON 2.0 inspection, loading, and inference."""
 
@@ -172,6 +224,8 @@ class UniconModelManager:
             self._adapter = OllamaUniconAdapter("unicon-2.0", settings.ollama_base_url)
         elif info.runtime == "transformers-pytorch":
             self._adapter = TransformersUniconAdapter(str(info.model_path))
+        elif info.runtime == "llama.cpp":
+            self._adapter = LlamaCppUniconAdapter(str(info.model_path))
         else:
             raise EpinoAppException(
                 EpinoError(

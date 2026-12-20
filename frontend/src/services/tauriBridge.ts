@@ -47,6 +47,22 @@ export async function revokeNativeFolder(folderPath: string): Promise<boolean> {
   return invoke<boolean>('revoke_authorized_folder', { folderPath });
 }
 
+export async function setNativeFolderAccess(
+  folderPath: string,
+  readOnly: boolean,
+): Promise<AuthorizedFolder | null> {
+  const invoke = await getInvoke();
+  if (!invoke) return null;
+  const record = await invoke<{
+    id: string;
+    path: string;
+    label: string;
+    read_only: boolean;
+    granted_at: string;
+  }>('set_folder_access', { folderPath, readOnly });
+  return { ...record, indexed: false, file_count: null };
+}
+
 export async function openNativeAuthorizedFile(
   filePath: string,
 ): Promise<void> {

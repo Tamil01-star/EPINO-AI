@@ -35,6 +35,7 @@ pub fn run() {
             commands::pick_authorized_folder,
             commands::list_authorized_folders,
             commands::revoke_authorized_folder,
+            commands::set_folder_access,
             commands::list_folder_entries,
             commands::open_authorized_file,
             commands::store_secret,

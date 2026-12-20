@@ -71,6 +71,15 @@ pub async fn revoke_authorized_folder(
 }
 
 #[tauri::command]
+pub async fn set_folder_access(
+    folder_path: String,
+    read_only: bool,
+    state: State<'_, AllowlistState>,
+) -> Result<AuthorizedFolderRecord, String> {
+    state.authorize(&folder_path, read_only)
+}
+
+#[tauri::command]
 pub async fn list_folder_entries(
     folder_path: String,
     state: State<'_, AllowlistState>,

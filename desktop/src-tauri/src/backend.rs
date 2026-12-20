@@ -34,6 +34,11 @@ impl BackendProcessState {
 
     pub fn resolve_project_root() -> Option<PathBuf> {
         let mut search_roots = Vec::new();
+        if let Ok(env_root) = std::env::var("EPINO_PROJECT_ROOT") {
+            if !env_root.trim().is_empty() {
+                search_roots.push(PathBuf::from(env_root));
+            }
+        }
         if let Ok(cwd) = std::env::current_dir() {
             search_roots.push(cwd);
         }

@@ -78,6 +78,29 @@ def test_unicon_inspector_reports_missing_truthfully(tmp_path: Path) -> None:
     assert result.available_offline is False
     assert len(result.missing_artifacts) > 0
 
+    gguf_file = empty_dir / "unicon-2.0.gguf"
+    gguf_file.write_bytes(b"GGUF")
+    gguf_result = inspect_unicon_directory(empty_dir)
+    assert gguf_result.available_offline is True
+    assert gguf_result.runtime == "llama.cpp"
+
+
+def test_media_tts_requires_writable_authorized_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.media_processor.service import synthesize_speech_local
+
+    test_db = LocalDatabase(tmp_path / "epino_tts.db")
+    test_db.init_schema()
+    monkeypatch.setattr("app.database.sqlite.db", test_db)
+    monkeypatch.setattr("app.file_manager.service.db", test_db)
+    monkeypatch.setattr("app.security.path_guard.db", test_db)
+
+    ro_dir = tmp_path / "readonly"
+    ro_dir.mkdir()
+    file_service.authorize_local_folder(str(ro_dir), read_only=True)
+    with pytest.raises(EpinoAppException) as exc:
+        synthesize_speech_local("hello", str(ro_dir / "out.wav"))
+    assert exc.value.error.code == EpinoErrorCode.FILE_ACCESS_DENIED
+
 
 def test_all_program_data_paths_stay_inside_project_root() -> None:
     from app.core.config import configure_local_storage_paths, settings

@@ -251,6 +251,16 @@ export async function transcribeAudioApi(
   });
 }
 
+export async function synthesizeTtsApi(
+  text: string,
+  outputPath: string,
+): Promise<ApiResult<{ output_path: string; output_bytes: number }>> {
+  return requestJson('/v1/media/tts', {
+    method: 'POST',
+    body: JSON.stringify({ text, output_path: outputPath }),
+  });
+}
+
 export async function processVideoApi(payload: {
   source_path: string;
   output_path: string;

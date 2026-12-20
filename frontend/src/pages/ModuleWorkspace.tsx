@@ -32,6 +32,7 @@ interface ModuleWorkspaceProps {
   folders: AuthorizedFolder[];
   filesByFolder: Record<string, FileEntry[]>;
   onAuthorizeFolder: (manualPath?: string) => void;
+  onToggleFolderReadOnly: (path: string, nextReadOnly: boolean) => void;
   onRevokeFolder: (path: string) => void;
   onSelectFolderBrowse: (path: string) => void;
   onOpenFile: (path: string) => void;
@@ -59,6 +60,7 @@ export function ModuleWorkspace({
   folders,
   filesByFolder,
   onAuthorizeFolder,
+  onToggleFolderReadOnly,
   onRevokeFolder,
   onSelectFolderBrowse,
   onOpenFile,
@@ -246,18 +248,29 @@ export function ModuleWorkspace({
                       {folder.path}
                     </div>
                   </button>
-                  <div className="flex items-center justify-between text-[10px]">
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
                     <span className="text-[var(--text-muted)]">
                       {folder.read_only ? 'Read-only' : 'Read/Write'} •{' '}
                       {folder.indexed ? 'Indexed' : 'Not Indexed'}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onRevokeFolder(folder.path)}
-                      className="text-rose-400 hover:underline"
-                    >
-                      Revoke
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onToggleFolderReadOnly(folder.path, !folder.read_only)
+                        }
+                        className="text-[#38BDF8] hover:underline"
+                      >
+                        {folder.read_only ? 'Allow Write' : 'Lock Read-only'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRevokeFolder(folder.path)}
+                        className="text-rose-400 hover:underline"
+                      >
+                        Revoke
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))

@@ -103,6 +103,11 @@ class MediaPathRequest(BaseModel):
     source_path: str = Field(min_length=1)
 
 
+class MediaTtsRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=8000)
+    output_path: str = Field(min_length=1)
+
+
 class VideoProcessRequest(BaseModel):
     source_path: str = Field(min_length=1)
     output_path: str = Field(min_length=1)
