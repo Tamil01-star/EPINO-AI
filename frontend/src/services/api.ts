@@ -13,7 +13,11 @@ import type {
   TaskRecord,
 } from '../types/epino';
 
-const API_BASE = import.meta.env.VITE_EPINO_API_URL ?? '';
+function getApiBase(): string {
+  const configured = import.meta.env.VITE_EPINO_API_URL;
+  if (configured) return configured;
+  return isTauriRuntime() ? 'http://127.0.0.1:8742' : '';
+}
 
 export type ApiResult<T> =
   | { ok: true; data: T }
@@ -35,7 +39,7 @@ async function requestJson<T>(
   init?: RequestInit,
 ): Promise<ApiResult<T>> {
   try {
-    const response = await fetch(`${API_BASE}${path}`, {
+    const response = await fetch(`${getApiBase()}${path}`, {
       ...init,
       headers: {
         'Content-Type': 'application/json',

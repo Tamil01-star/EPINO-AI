@@ -56,3 +56,25 @@ export async function openNativeAuthorizedFile(
   }
   await invoke<void>('open_authorized_file', { filePath });
 }
+
+export async function getDesktopBackendStatus(): Promise<{
+  listening: boolean;
+  managed_pid: number | null;
+  python_path: string | null;
+  last_error: string | null;
+} | null> {
+  const invoke = await getInvoke();
+  if (!invoke) return null;
+  return invoke('get_backend_status');
+}
+
+export async function restartDesktopBackend(): Promise<{
+  listening: boolean;
+  managed_pid: number | null;
+  python_path: string | null;
+  last_error: string | null;
+} | null> {
+  const invoke = await getInvoke();
+  if (!invoke) return null;
+  return invoke('restart_backend');
+}

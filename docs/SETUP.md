@@ -1,11 +1,19 @@
 # EPINO AI — Setup & Verification Guide
 
 ## 1. Prerequisites (Windows)
-- **Node.js 20+** (verified: `v20.13.1`) — Frontend (`frontend/`)
-- **Rust (`rustup`) + Visual Studio C++ Build Tools + WebView2** — Desktop Shell (`desktop/src-tauri/`)
-- **Python 3.11+ (`python` / `uv`)** — Backend (`backend/`)
+- **WebView2 Runtime:** Verified installed (`159.0.4402.72`)
+- **Node.js 20+** (verified: `v20.13.1`) — Frontend (`frontend/`) & Desktop CLI (`desktop/`)
+- **Rust (`rustup`) + Visual Studio C++ Build Tools (MSVC)** — Required to compile the Windows `.exe` / `.msi` installer (`desktop/src-tauri/`):
+  ```powershell
+  winget install Rustlang.Rustup
+  winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+  ```
+- **Python 3.11+ (`python` / `uv`)** — Required for the local FastAPI + UMICON 2.0 backend (`backend/`):
+  ```powershell
+  winget install Python.Python.3.12
+  ```
 - **UMICON 2.0 model files** placed inside `models/umicon-2.0/` (see `models/umicon-2.0/README.md`)
-- **Media tools (Phase 5):** `ffmpeg` on `PATH`, plus Tesseract OCR binary for OCR tasks
+- **Media tools (Phase 5):** `ffmpeg` on `PATH` (`winget install Gyan.FFmpeg`), plus Tesseract OCR binary for OCR tasks
 
 ## 2. Run Each Layer
 - **Frontend (Phase 1):**
@@ -24,11 +32,17 @@
   pip install -r requirements.txt
   uvicorn app.main:app --host 127.0.0.1 --port 8742
   ```
-- **Desktop Tauri Shell (Phase 2):**
+- **Desktop Tauri Shell & Windows Installer (Phase 2):**
+  ```powershell
+  cd desktop
+  npm install
+  npm run dev     # Launches native desktop window + frontend + supervised backend
+  npm run build   # Builds Windows .exe / .msi installer in desktop/src-tauri/target/release/bundle/
+  ```
+  Run Rust unit tests:
   ```powershell
   cd desktop\src-tauri
   cargo test
-  cargo tauri dev
   ```
 - **Tests (Phase 7):**
   ```powershell
