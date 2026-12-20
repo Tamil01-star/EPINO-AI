@@ -16,12 +16,12 @@ import {
   listAuthorizedFolders,
   listCommunicationAccounts,
   listTasks,
-  loadUmiconModel,
+  loadUniconModel,
   revokeFolderApi,
   searchKnowledgeBase,
   sendChatPrompt,
   submitApprovalDecision,
-  unloadUmiconModel,
+  unloadUniconModel,
   updateSettingsApi,
 } from './services/api';
 import {
@@ -66,7 +66,7 @@ export function App() {
 
   const [settings, setSettings] = useState<AppSettings>({
     theme,
-    model_dir: 'models/umicon-2.0/',
+    model_dir: 'models/unicon-2.0/',
     local_data_dir: 'local_data/',
     auto_index_authorized_folders: false,
     privacy_redact_logs: true,
@@ -284,13 +284,13 @@ export function App() {
                 onOpenFile={(path) => void openNativeAuthorizedFile(path)}
                 modelStatus={modelStatus}
                 onLoadModel={() => {
-                  void loadUmiconModel().then((res) => {
+                  void loadUniconModel().then((res) => {
                     if (res.ok) setModelStatus(res.data);
                     else setBackendError(res.error);
                   });
                 }}
                 onUnloadModel={() => {
-                  void unloadUmiconModel().then((res) => {
+                  void unloadUniconModel().then((res) => {
                     if (res.ok) setModelStatus(res.data);
                     else setBackendError(res.error);
                   });

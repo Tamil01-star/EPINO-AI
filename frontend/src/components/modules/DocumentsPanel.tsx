@@ -88,7 +88,7 @@ export function DocumentsPanel({ onError }: DocumentsPanelProps) {
 
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] text-[var(--text-muted)]">
-            Processed locally with UMICON 2.0 and source/page citations.
+            Processed locally with UNICON 2.0 and source/page citations.
           </span>
           <button
             type="submit"

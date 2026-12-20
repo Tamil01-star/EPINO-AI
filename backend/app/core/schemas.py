@@ -11,14 +11,14 @@ ApprovalActionType = Literal["send", "delete", "overwrite", "move", "bulk_modify
 
 
 class ApiEnvelope(BaseModel):
-    model: str = "umicon-2.0"
+    model: str = "unicon-2.0"
     status: Literal["success", "awaiting_approval", "error"]
     data: Any = None
     error: EpinoError | None = None
 
 
 class ChatRequest(BaseModel):
-    model: Literal["umicon-2.0"] = "umicon-2.0"
+    model: Literal["unicon-2.0"] = "unicon-2.0"
     message: str = Field(min_length=1, max_length=16000)
     mode: Literal["local"] = "local"
     session_id: str | None = None

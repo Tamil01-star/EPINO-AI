@@ -61,7 +61,7 @@ export function WorkflowsPanel({
           Workflow 1: Summarize Docs &rarr; Draft Message
         </h2>
         <p className="text-[11px] text-[var(--text-secondary)]">
-          Reads authorized docs locally, summarizes via UMICON 2.0, and pauses at Approval Gate before sending.
+          Reads authorized docs locally, summarizes via UNICON 2.0, and pauses at Approval Gate before sending.
         </p>
         <input
           type="text"

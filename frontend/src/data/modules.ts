@@ -12,7 +12,7 @@ export const NAV_MODULES: readonly ModuleNavItem[] = [
     id: 'ai-assistant',
     label: 'AI Assistant',
     icon: 'auto_awesome',
-    description: 'Natural-language chat, planning, and tool execution with UMICON 2.0',
+    description: 'Natural-language chat, planning, and tool execution with UNICON 2.0',
   },
   {
     id: 'my-files',
@@ -60,7 +60,7 @@ export const NAV_MODULES: readonly ModuleNavItem[] = [
     id: 'model-manager',
     label: 'Model Manager',
     icon: 'deployed_code',
-    description: 'Inspect, load, and monitor local UMICON 2.0 availability and resources',
+    description: 'Inspect, load, and monitor local UNICON 2.0 availability and resources',
   },
   {
     id: 'cloud-storage',

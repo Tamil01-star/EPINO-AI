@@ -21,7 +21,7 @@ def test_fastapi_status_folders_settings_and_revocation(tmp_path: Path, monkeypa
 
         models_resp = client.get("/v1/models")
         assert models_resp.status_code == 200
-        assert models_resp.json()["data"]["model"] == "umicon-2.0"
+        assert models_resp.json()["data"]["model"] == "unicon-2.0"
 
         work_dir = tmp_path / "docs"
         work_dir.mkdir()

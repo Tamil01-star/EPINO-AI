@@ -9,7 +9,7 @@
 
 Act as a senior AI engineer, full-stack developer, desktop application architect, machine learning engineer, cybersecurity engineer and UI/UX developer.
 
-Your responsibility is to develop a complete, functional, modular desktop AI application named **EPINO AI**, powered by my own AI model named **UMICON 2.0**.
+Your responsibility is to develop a complete, functional, modular desktop AI application named **EPINO AI**, powered by my own AI model named **UNICON 2.0**.
 
 This is not just a UI demonstration or frontend prototype. Build a real, functional application with a properly integrated AI engine, backend, local file access, memory system, document processing, media processing and supported communication integrations.
 
@@ -38,7 +38,7 @@ The existing HTML design is the primary UI reference.
 
 Product Name: EPINO AI
 
-AI Model Name: UMICON 2.0
+AI Model Name: UNICON 2.0
 
 Product Type: Desktop-first, local-first personal AI assistant.
 
@@ -46,9 +46,9 @@ Primary Objective:
 
 Develop an intelligent desktop assistant that allows users to communicate with AI using natural-language commands and perform useful operations on their computers through explicitly authorized tools.
 
-UMICON 2.0 acts as the intelligence engine.
+UNICON 2.0 acts as the intelligence engine.
 
-EPINO AI acts as the desktop application through which users interact with UMICON 2.0.
+EPINO AI acts as the desktop application through which users interact with UNICON 2.0.
 
 The application must follow this architecture:
 
@@ -58,7 +58,7 @@ USER
 EPINO AI DESKTOP APPLICATION
  |
  v
-UMICON 2.0 API
+UNICON 2.0 API
  |
  v
 AI INTELLIGENCE ENGINE
@@ -118,7 +118,7 @@ Use the following technology stack.
 
 ## AI Engine
 
-- UMICON 2.0
+- UNICON 2.0
 - Local model inference
 - PyTorch where required
 - Hugging Face Transformers where compatible
@@ -126,13 +126,13 @@ Use the following technology stack.
 
 IMPORTANT:
 
-Do not assume UMICON 2.0 is already a trained model or that it supports a particular inference interface.
+Do not assume UNICON 2.0 is already a trained model or that it supports a particular inference interface.
 
 First inspect the available model files, documentation, architecture and inference requirements.
 
 If the model is not yet trained or available, implement a clean model adapter and report exactly what is missing.
 
-Do not silently replace UMICON 2.0 with another AI model.
+Do not silently replace UNICON 2.0 with another AI model.
 
 Do not connect OpenAI, Gemini, Claude or other external cloud AI model APIs.
 
@@ -162,9 +162,9 @@ Use additional libraries only when necessary for the specified functionality.
 
 ---
 
-# 3. UMICON 2.0 – AI INTELLIGENCE ENGINE
+# 3. UNICON 2.0 – AI INTELLIGENCE ENGINE
 
-UMICON 2.0 is the central intelligence component of EPINO AI.
+UNICON 2.0 is the central intelligence component of EPINO AI.
 
 It must be designed as an independent, modular AI engine.
 
@@ -187,7 +187,7 @@ Its responsibilities:
 
 User sends a command.
 
-UMICON 2.0:
+UNICON 2.0:
 
 STEP 1: Receive the user's message.
 
@@ -224,9 +224,9 @@ All operations must go through registered and permission-controlled tools.
 
 ---
 
-# 4. UNICON/UMICON API DEVELOPMENT
+# 4. UNICON/UNICON API DEVELOPMENT
 
-Create an independent API for UMICON 2.0.
+Create an independent API for UNICON 2.0.
 
 Use Python FastAPI.
 
@@ -248,7 +248,7 @@ These are development requirements, not pre-existing endpoints.
 ## API responsibilities
 
 - Accept user messages.
-- Communicate with the local UMICON 2.0 model.
+- Communicate with the local UNICON 2.0 model.
 - Process AI responses.
 - Handle task plans.
 - Connect with the memory engine.
@@ -260,7 +260,7 @@ These are development requirements, not pre-existing endpoints.
 Example request:
 
 {
-  "model": "umicon-2.0",
+  "model": "unicon-2.0",
   "message": "Find all PDF files in my project folder",
   "mode": "local"
 }
@@ -268,7 +268,7 @@ Example request:
 Example response:
 
 {
-  "model": "umicon-2.0",
+  "model": "unicon-2.0",
   "status": "success",
   "message": "I found the PDF files in the selected folder.",
   "execution_required": true
@@ -315,7 +315,7 @@ Use the existing color palette from my UI reference wherever applicable.
 
 # 6. AI ASSISTANT MODULE
 
-Develop a functional AI chat interface powered by UMICON 2.0.
+Develop a functional AI chat interface powered by UNICON 2.0.
 
 Required functionality:
 
@@ -435,7 +435,7 @@ Required functionality:
 2. Backend reads the document.
 3. Extract text or structured information.
 4. Process the extracted content.
-5. Use UMICON 2.0 for analysis.
+5. Use UNICON 2.0 for analysis.
 6. Display the result.
 
 For document questions, use retrieved document content as supporting context.
@@ -514,7 +514,7 @@ Required integrations:
 ## Message workflow
 
 1. User provides an instruction.
-2. UMICON 2.0 understands the request.
+2. UNICON 2.0 understands the request.
 3. Identify the recipient.
 4. Draft the message.
 5. Show the message to the user.
@@ -541,7 +541,7 @@ Communication integrations require internet connectivity, but they must not requ
 
 Purpose:
 
-Allow UMICON 2.0 to execute multi-step tasks using the available tools.
+Allow UNICON 2.0 to execute multi-step tasks using the available tools.
 
 Example:
 
@@ -608,7 +608,7 @@ Required functionality:
 5. Generate embeddings using a compatible local embedding model.
 6. Store embeddings locally.
 7. Retrieve relevant content using semantic search.
-8. Provide retrieved information to UMICON 2.0.
+8. Provide retrieved information to UNICON 2.0.
 9. Display answers with source references.
 
 Use:
@@ -663,7 +663,7 @@ Manage the local AI model used by EPINO AI.
 
 Primary model:
 
-UMICON 2.0.
+UNICON 2.0.
 
 Required functionality:
 
@@ -678,7 +678,7 @@ Required functionality:
 
 Do not falsely display a model as installed or ready when its files are missing.
 
-If UMICON 2.0 requires a specific runtime, implement the correct integration after inspecting its actual model format.
+If UNICON 2.0 requires a specific runtime, implement the correct integration after inspecting its actual model format.
 
 Do not replace the primary model with an unrelated model without explicit authorization.
 
@@ -810,7 +810,7 @@ EPINO-AI/
 |   |-- requirements.txt
 |
 |-- models/
-|   |-- umicon-2.0/
+|   |-- unicon-2.0/
 |
 |-- local_data/
 |
@@ -878,7 +878,7 @@ Deliverable: Functional desktop UI.
 
 Deliverable: Desktop application with authorized local folder access.
 
-## Phase 3 – UMICON 2.0 Integration
+## Phase 3 – UNICON 2.0 Integration
 
 - Inspect the model.
 - Identify its runtime requirements.
@@ -946,7 +946,7 @@ Do not use fake data to represent completed operations.
 Test these scenarios:
 
 TEST 1:
-User sends a normal question and receives a response from UMICON 2.0.
+User sends a normal question and receives a response from UNICON 2.0.
 
 TEST 2:
 User selects a folder and EPINO AI displays its supported files.
@@ -993,7 +993,7 @@ Follow these rules throughout development.
 4. Do not introduce additional product modules.
 5. Do not invent unsupported AI capabilities.
 6. Do not use external cloud AI model APIs.
-7. Use UMICON 2.0 as the primary AI model.
+7. Use UNICON 2.0 as the primary AI model.
 8. Do not silently substitute another model.
 9. Do not create fake backend functionality.
 10. Do not use hardcoded success messages.
@@ -1020,7 +1020,7 @@ Do not mark a module complete until its actual functionality has been tested.
 
 The final application must be:
 
-EPINO AI – A desktop personal AI assistant powered by UMICON 2.0.
+EPINO AI – A desktop personal AI assistant powered by UNICON 2.0.
 
 It should provide the following integrated capabilities:
 
@@ -1040,7 +1040,7 @@ The final system must have:
 
 - Existing UI design preserved.
 - Working desktop application.
-- Independent UMICON 2.0 API.
+- Independent UNICON 2.0 API.
 - Local AI inference.
 - Local memory.
 - Controlled computer access.
@@ -1057,7 +1057,7 @@ The main objective is to develop a genuinely working product, not just a visuall
 
 START BY INSPECTING MY EXISTING PROJECT FILES AND HTML UI DESIGN.
 
-First provide a short assessment of the existing codebase, identify the available UMICON 2.0 model files and determine the required changes.
+First provide a short assessment of the existing codebase, identify the available UNICON 2.0 model files and determine the required changes.
 
 Then implement the project phase by phase.
 

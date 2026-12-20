@@ -79,11 +79,11 @@ export async function getModelStatus(): Promise<ApiResult<ModelStatusResponse>> 
   return requestJson<ModelStatusResponse>('/v1/models');
 }
 
-export async function loadUmiconModel(): Promise<ApiResult<ModelStatusResponse>> {
+export async function loadUniconModel(): Promise<ApiResult<ModelStatusResponse>> {
   return requestJson<ModelStatusResponse>('/v1/models/load', { method: 'POST' });
 }
 
-export async function unloadUmiconModel(): Promise<ApiResult<ModelStatusResponse>> {
+export async function unloadUniconModel(): Promise<ApiResult<ModelStatusResponse>> {
   return requestJson<ModelStatusResponse>('/v1/models/unload', { method: 'POST' });
 }
 
@@ -102,7 +102,7 @@ export async function sendChatPrompt(
   return requestJson('/v1/chat', {
     method: 'POST',
     body: JSON.stringify({
-      model: 'umicon-2.0',
+      model: 'unicon-2.0',
       message,
       mode: 'local',
       session_id: sessionId,

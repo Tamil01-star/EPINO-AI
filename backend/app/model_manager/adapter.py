@@ -5,11 +5,11 @@ import httpx
 
 from app.core.config import settings
 from app.core.errors import EpinoAppException, EpinoError, EpinoErrorCode
-from app.model_manager.inspector import ModelInspectionResult, inspect_umicon_directory
+from app.model_manager.inspector import ModelInspectionResult, inspect_unicon_directory
 
 
-class UmiconModelAdapter(ABC):
-    """Clean local model adapter interface for UMICON 2.0 (never connects cloud LLM APIs)."""
+class UniconModelAdapter(ABC):
+    """Clean local model adapter interface for UNICON 2.0 (never connects cloud LLM APIs)."""
 
     @abstractmethod
     async def load(self) -> None: ...
@@ -21,8 +21,8 @@ class UmiconModelAdapter(ABC):
     async def generate(self, prompt: str, system_prompt: str = "") -> str: ...
 
 
-class OllamaUmiconAdapter(UmiconModelAdapter):
-    """Local Ollama adapter bound explicitly to an inspected UMICON 2.0 tag."""
+class OllamaUniconAdapter(UniconModelAdapter):
+    """Local Ollama adapter bound explicitly to an inspected UNICON 2.0 tag."""
 
     def __init__(self, model_tag: str, base_url: str) -> None:
         self._model_tag = model_tag
@@ -38,8 +38,8 @@ class OllamaUmiconAdapter(UmiconModelAdapter):
                 raise EpinoAppException(
                     EpinoError(
                         code=EpinoErrorCode.MODEL_UNAVAILABLE,
-                        user_message=f"UMICON 2.0 model tag '{self._model_tag}' is not registered in local Ollama.",
-                        remediation="Create/register the UMICON 2.0 model in Ollama from models/umicon-2.0/Modelfile.",
+                        user_message=f"UNICON 2.0 model tag '{self._model_tag}' is not registered in local Ollama.",
+                        remediation="Create/register the UNICON 2.0 model in Ollama from models/unicon-2.0/Modelfile.",
                         retryable=False,
                     ),
                     status_code=503,
@@ -72,8 +72,8 @@ class OllamaUmiconAdapter(UmiconModelAdapter):
             return str(resp.json().get("message", {}).get("content", ""))
 
 
-class TransformersUmiconAdapter(UmiconModelAdapter):
-    """Local PyTorch + Hugging Face Transformers adapter for models/umicon-2.0/."""
+class TransformersUniconAdapter(UniconModelAdapter):
+    """Local PyTorch + Hugging Face Transformers adapter for models/unicon-2.0/."""
 
     def __init__(self, model_dir: str) -> None:
         self._model_dir = model_dir
@@ -121,15 +121,15 @@ class TransformersUmiconAdapter(UmiconModelAdapter):
         return str(self._tokenizer.decode(output_ids[0], skip_special_tokens=True))
 
 
-class UmiconModelManager:
-    """Truthful manager for local UMICON 2.0 inspection, loading, and inference."""
+class UniconModelManager:
+    """Truthful manager for local UNICON 2.0 inspection, loading, and inference."""
 
     def __init__(self) -> None:
-        self._adapter: UmiconModelAdapter | None = None
+        self._adapter: UniconModelAdapter | None = None
         self._loaded = False
 
     def inspect(self) -> ModelInspectionResult:
-        return inspect_umicon_directory(settings.models_dir)
+        return inspect_unicon_directory(settings.models_dir)
 
     def get_status(self) -> dict[str, Any]:
         info = self.inspect()
@@ -137,7 +137,7 @@ class UmiconModelManager:
         if info.available_offline and not self._loaded:
             status = "unavailable"
         return {
-            "model": "umicon-2.0",
+            "model": "unicon-2.0",
             "status": "ready" if self._loaded else "unavailable",
             "available_offline": info.available_offline,
             "loaded": self._loaded,
@@ -150,8 +150,8 @@ class UmiconModelManager:
             if info.available_offline
             else EpinoError(
                 code=EpinoErrorCode.MODEL_UNAVAILABLE,
-                user_message="UMICON 2.0 model files are not available in models/umicon-2.0/.",
-                remediation="Place trained UMICON 2.0 weights/config or Modelfile in models/umicon-2.0/.",
+                user_message="UNICON 2.0 model files are not available in models/unicon-2.0/.",
+                remediation="Place trained UNICON 2.0 weights/config or Modelfile in models/unicon-2.0/.",
                 retryable=False,
             ).model_dump(),
         }
@@ -162,22 +162,22 @@ class UmiconModelManager:
             raise EpinoAppException(
                 EpinoError(
                     code=EpinoErrorCode.MODEL_UNAVAILABLE,
-                    user_message="Cannot load UMICON 2.0 because model files are missing.",
+                    user_message="Cannot load UNICON 2.0 because model files are missing.",
                     remediation=" ".join(info.missing_artifacts),
                     retryable=False,
                 ),
                 status_code=503,
             )
         if info.runtime == "ollama":
-            self._adapter = OllamaUmiconAdapter("umicon-2.0", settings.ollama_base_url)
+            self._adapter = OllamaUniconAdapter("unicon-2.0", settings.ollama_base_url)
         elif info.runtime == "transformers-pytorch":
-            self._adapter = TransformersUmiconAdapter(str(info.model_path))
+            self._adapter = TransformersUniconAdapter(str(info.model_path))
         else:
             raise EpinoAppException(
                 EpinoError(
                     code=EpinoErrorCode.MODEL_LOAD_FAILED,
                     user_message=f"Runtime '{info.runtime}' requires explicit adapter configuration.",
-                    remediation="Install llama-cpp-python or provide a compatible UMICON 2.0 runtime config.",
+                    remediation="Install llama-cpp-python or provide a compatible UNICON 2.0 runtime config.",
                     retryable=False,
                 ),
                 status_code=501,
@@ -197,8 +197,8 @@ class UmiconModelManager:
             raise EpinoAppException(
                 EpinoError(
                     code=EpinoErrorCode.MODEL_UNAVAILABLE,
-                    user_message="UMICON 2.0 is not loaded.",
-                    remediation="Inspect models/umicon-2.0/ and load UMICON 2.0 from Model Manager first.",
+                    user_message="UNICON 2.0 is not loaded.",
+                    remediation="Inspect models/unicon-2.0/ and load UNICON 2.0 from Model Manager first.",
                     retryable=False,
                 ),
                 status_code=503,
@@ -206,4 +206,4 @@ class UmiconModelManager:
         return await self._adapter.generate(prompt, system_prompt=system_prompt)
 
 
-model_manager = UmiconModelManager()
+model_manager = UniconModelManager()

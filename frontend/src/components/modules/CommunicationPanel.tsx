@@ -118,7 +118,7 @@ export function CommunicationPanel({
           rows={3}
           value={instruction}
           onChange={(e) => setInstruction(e.target.value)}
-          placeholder="What should UMICON 2.0 draft?"
+          placeholder="What should UNICON 2.0 draft?"
           className="w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] p-2.5 text-[var(--text-primary)]"
         />
         <button

@@ -13,8 +13,8 @@ class ModelInspectionResult:
     manifest: dict | None
 
 
-def inspect_umicon_directory(model_dir: Path) -> ModelInspectionResult:
-    """Inspects `models/umicon-2.0/` without assuming or substituting another model."""
+def inspect_unicon_directory(model_dir: Path) -> ModelInspectionResult:
+    """Inspects `models/unicon-2.0/` without assuming or substituting another model."""
     if not model_dir.exists() or not model_dir.is_dir():
         return ModelInspectionResult(
             available_offline=False,
@@ -22,7 +22,7 @@ def inspect_umicon_directory(model_dir: Path) -> ModelInspectionResult:
             model_path=model_dir,
             missing_artifacts=[
                 f"Directory '{model_dir}' does not exist.",
-                "Expected UMICON 2.0 manifest (model_config.json / config.json) and model weights (.safetensors, .pt, .gguf, or Modelfile).",
+                "Expected UNICON 2.0 manifest (model_config.json / config.json) and model weights (.safetensors, .pt, .gguf, or Modelfile).",
             ],
             disk_gb=0.0,
             manifest=None,
@@ -35,7 +35,7 @@ def inspect_umicon_directory(model_dir: Path) -> ModelInspectionResult:
             runtime=None,
             model_path=model_dir,
             missing_artifacts=[
-                "No UMICON 2.0 weights, tokenizer, or Modelfile found in models/umicon-2.0/.",
+                "No UNICON 2.0 weights, tokenizer, or Modelfile found in models/unicon-2.0/.",
             ],
             disk_gb=0.0,
             manifest=None,

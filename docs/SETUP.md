@@ -8,11 +8,11 @@
   winget install Rustlang.Rustup
   winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
   ```
-- **Python 3.11+ (`python` / `uv`)** — Required for the local FastAPI + UMICON 2.0 backend (`backend/`):
+- **Python 3.11+ (`python` / `uv`)** — Required for the local FastAPI + UNICON 2.0 backend (`backend/`):
   ```powershell
   winget install Python.Python.3.12
   ```
-- **UMICON 2.0 model files** placed inside `models/umicon-2.0/` (see `models/umicon-2.0/README.md`)
+- **UNICON 2.0 model files** placed inside `models/unicon-2.0/` (see `models/unicon-2.0/README.md`)
 - **Media tools (Phase 5):** `ffmpeg` on `PATH` (`winget install Gyan.FFmpeg`), plus Tesseract OCR binary for OCR tasks
 
 ## 2. Run Each Layer

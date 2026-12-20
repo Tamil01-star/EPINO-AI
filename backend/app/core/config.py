@@ -14,9 +14,9 @@ class Settings(BaseSettings):
 
     host: str = "127.0.0.1"
     port: int = 8742
-    model_name: str = "umicon-2.0"
+    model_name: str = "unicon-2.0"
     project_root: Path = Path(__file__).resolve().parents[3]
-    models_dir: Path = project_root / "models" / "umicon-2.0"
+    models_dir: Path = project_root / "models" / "unicon-2.0"
     local_data_dir: Path = project_root / "local_data"
     sqlite_path: Path = local_data_dir / "epino.db"
     chroma_dir: Path = local_data_dir / "chroma"

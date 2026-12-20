@@ -29,8 +29,8 @@ local_data/*
 *.sqlite3
 
 # Large Model Weights & Checkpoints (keep README)
-models/umicon-2.0/*
-!models/umicon-2.0/README.md
+models/unicon-2.0/*
+!models/unicon-2.0/README.md
 *.safetensors
 *.pt
 *.pth

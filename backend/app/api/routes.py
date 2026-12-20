@@ -70,7 +70,7 @@ async def get_status() -> ApiEnvelope:
         data={
             "backend_connected": True,
             "local_ai_ready": bool(model_info["loaded"]),
-            "local_ai_label": "UMICON 2.0 Ready" if model_info["loaded"] else "Not Loaded",
+            "local_ai_label": "UNICON 2.0 Ready" if model_info["loaded"] else "Not Loaded",
             "cloud_optional_configured": cloud_info["configured"],
             "cloud_label": "Configured" if cloud_info["configured"] else "Optional (Offline OK)",
             "storage_used_gb": disk_used_gb,

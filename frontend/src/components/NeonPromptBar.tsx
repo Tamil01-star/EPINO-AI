@@ -40,13 +40,16 @@ export function NeonPromptBar({
             auto_awesome
           </span>
         </div>
+        <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#6366F1]/20 border border-[#818CF8]/45 text-[10.5px] font-semibold tracking-wide text-[var(--accent-primary)] shrink-0">
+          UNICON 2.0
+        </span>
         <input
           id="neon-prompt-input"
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          aria-label="Ask EPINO AI"
-          placeholder='Ask EPINO AI to do anything... (e.g. "Summarize this PDF", "Draft an email")'
+          aria-label="Ask EPINO AI UNICON 2.0"
+          placeholder='Ask UNICON 2.0 to do anything... (e.g. "Summarize this PDF", "Draft an email")'
           className="flex-1 bg-transparent border-none text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:ring-0 focus:outline-none min-w-0"
         />
         <button

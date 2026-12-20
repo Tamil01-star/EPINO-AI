@@ -92,7 +92,7 @@ export function HomeDashboardPage({
               </span>
             </h1>
             <p className="font-body text-[15px] text-[#E2E8F0]">
-              Your local-first AI workspace powered by UMICON 2.0
+              Your local-first AI workspace powered by UNICON 2.0
             </p>
             <div className="mt-1 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#6D28D9]/75 via-[#4F46E5]/70 to-[#2563EB]/70 border border-[#A855F7]/65 w-fit shadow-[0_0_16px_rgba(139,92,246,0.45)]">
               <span
@@ -365,7 +365,7 @@ export function HomeDashboardPage({
                     localAiOnline ? 'text-[#34D399]' : 'text-amber-400'
                   }`}
                 >
-                  {localAiOnline ? 'UMICON 2.0 Ready' : 'Not Loaded'}
+                  {localAiOnline ? 'UNICON 2.0 Ready' : 'Not Loaded'}
                 </div>
                 <div className="text-[9.5px] text-[var(--text-muted)] truncate">
                   {modelStatus?.runtime ?? 'Inspect models/'}
@@ -562,7 +562,7 @@ export function HomeDashboardPage({
                       {t.description}
                     </div>
                     <div className="font-secondary text-[10px] text-[var(--text-muted)] truncate">
-                      {t.tools_used.join(', ') || 'UMICON 2.0'}
+                      {t.tools_used.join(', ') || 'UNICON 2.0'}
                     </div>
                   </div>
                   <TaskStatusBadge status={t.status} />

@@ -86,7 +86,7 @@ impl BackendProcessState {
 
         let backend_dir = project_root.join("backend");
         let local_data_dir = project_root.join("local_data");
-        let models_dir = project_root.join("models").join("umicon-2.0");
+        let models_dir = project_root.join("models").join("unicon-2.0");
         let hf_dir = local_data_dir.join("cache").join("huggingface");
         let st_dir = local_data_dir.join("cache").join("sentence_transformers");
         let torch_dir = local_data_dir.join("cache").join("torch");

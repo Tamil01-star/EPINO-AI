@@ -128,7 +128,7 @@ export function ModuleWorkspace({
                 auto_awesome
               </span>
               <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">
-                UMICON 2.0 Local Assistant
+                UNICON 2.0 Local Assistant
               </h2>
               <p className="text-[12px] text-[var(--text-secondary)] max-w-[460px]">
                 Use the prompt bar below to ask questions, summarize authorized documents,
@@ -147,7 +147,7 @@ export function ModuleWorkspace({
               >
                 <div className="flex items-center justify-between gap-3 text-[10px] text-[var(--text-muted)] mb-1">
                   <span className="uppercase font-semibold">
-                    {msg.role === 'user' ? 'You' : 'UMICON 2.0'}
+                    {msg.role === 'user' ? 'You' : 'UNICON 2.0'}
                   </span>
                   <span className="tabular-nums">
                     {new Date(msg.timestamp).toLocaleTimeString()}
@@ -457,10 +457,10 @@ export function ModuleWorkspace({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-semibold text-[14px] text-[var(--text-primary)]">
-                UMICON 2.0 (Local Primary Engine)
+                UNICON 2.0 (Local Primary Engine)
               </h2>
               <p className="text-[11px] text-[var(--text-secondary)]">
-                Path: <code>{modelStatus?.model_path ?? 'models/umicon-2.0/'}</code>
+                Path: <code>{modelStatus?.model_path ?? 'models/unicon-2.0/'}</code>
               </p>
             </div>
             <span className="px-2.5 py-0.5 rounded-full border border-amber-500/50 bg-amber-500/15 text-amber-300 text-[11px] font-medium">
@@ -477,7 +477,7 @@ export function ModuleWorkspace({
               Missing artifacts:{' '}
               {(
                 modelStatus?.missing_artifacts ?? [
-                  'models/umicon-2.0/ model weights, config, or Modelfile not yet present',
+                  'models/unicon-2.0/ model weights, config, or Modelfile not yet present',
                 ]
               ).join('; ')}
             </div>
@@ -488,7 +488,7 @@ export function ModuleWorkspace({
               onClick={onLoadModel}
               className="px-3.5 py-1.5 rounded-[8px] bg-[#6366F1] text-white font-medium"
             >
-              Load UMICON 2.0
+              Load UNICON 2.0
             </button>
             <button
               type="button"

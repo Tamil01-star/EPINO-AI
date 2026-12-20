@@ -18,7 +18,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="EPINO AI — UMICON 2.0 Local Backend",
+    title="EPINO AI — UNICON 2.0 Local Backend",
     version="0.1.0",
     lifespan=lifespan,
 )

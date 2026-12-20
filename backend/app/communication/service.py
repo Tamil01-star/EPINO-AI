@@ -31,7 +31,7 @@ def delete_keychain_credential(key: str) -> None:
 async def prepare_communication_draft(
     platform: str, recipient: str, subject: str, instruction: str
 ) -> dict[str, Any]:
-    """Drafts a message using UMICON 2.0 and pauses at Step 6 Approval Gate before sending."""
+    """Drafts a message using UNICON 2.0 and pauses at Step 6 Approval Gate before sending."""
     from app.ai_engine.agent import approval_gate
     from app.database.sqlite import db
     from app.model_manager.adapter import model_manager

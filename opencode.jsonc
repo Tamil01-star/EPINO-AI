@@ -26,7 +26,7 @@
     "spec-reviewer": {
       "description": "Read-only reviewer that checks plans, skills, and changes against Detailed features/EPINO_AI_Architecture_and_Features.pdf and Detailed features/Prompt_flow.md",
       "mode": "subagent",
-      "system": "Review the workspace against Detailed features/EPINO_AI_Architecture_and_Features.pdf, Detailed features/Prompt_flow.md, and AGENTS.md. Verify scope boundaries, UMICON 2.0 local-only rules, Approval Gate enforcement, scoped file access, UI preservation, and skill alignment without modifying files.",
+      "system": "Review the workspace against Detailed features/EPINO_AI_Architecture_and_Features.pdf, Detailed features/Prompt_flow.md, and AGENTS.md. Verify scope boundaries, UNICON 2.0 local-only rules, Approval Gate enforcement, scoped file access, UI preservation, and skill alignment without modifying files.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "*", "effect": "deny" }

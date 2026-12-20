@@ -5,7 +5,7 @@ from app.core.approval_gate import ApprovalGate
 from app.core.errors import EpinoAppException, EpinoErrorCode
 from app.database.sqlite import LocalDatabase
 from app.file_manager import service as file_service
-from app.model_manager.inspector import inspect_umicon_directory
+from app.model_manager.inspector import inspect_unicon_directory
 from app.security import path_guard
 from app.security.prompt_guard import redact_sensitive_text, wrap_untrusted_context
 
@@ -71,10 +71,10 @@ def test_approval_gate_single_use_and_prompt_guard() -> None:
     assert "[REDACTED]" in redact_sensitive_text("Authorization: Bearer secret123456")
 
 
-def test_umicon_inspector_reports_missing_truthfully(tmp_path: Path) -> None:
-    empty_dir = tmp_path / "umicon-2.0"
+def test_unicon_inspector_reports_missing_truthfully(tmp_path: Path) -> None:
+    empty_dir = tmp_path / "unicon-2.0"
     empty_dir.mkdir()
-    result = inspect_umicon_directory(empty_dir)
+    result = inspect_unicon_directory(empty_dir)
     assert result.available_offline is False
     assert len(result.missing_artifacts) > 0
 

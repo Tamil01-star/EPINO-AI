@@ -32,6 +32,8 @@ describe('EPINO AI Frontend Shell & 12 Modules', () => {
       expect(img).toHaveAttribute('src', '/logo.jpeg');
     }
 
+    expect(screen.getByPlaceholderText(/UNICON 2\.0/i)).toBeInTheDocument();
+
     await waitFor(() => {
       expect(screen.getByText('UI Only (Phase 1)')).toBeInTheDocument();
     });
@@ -73,7 +75,7 @@ describe('EPINO AI Frontend Shell & 12 Modules', () => {
     expect(screen.getByText(/Workflow 1: Summarize Docs/i)).toBeInTheDocument();
 
     fireEvent.click(nav.querySelectorAll('button')[9]!); // Model Manager
-    expect(screen.getByText(/UMICON 2\.0 \(Local Primary Engine\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/UNICON 2\.0 \(Local Primary Engine\)/i)).toBeInTheDocument();
     expect(screen.getByText(/API_CONNECTION_FAILED/i)).toBeInTheDocument();
   });
 });

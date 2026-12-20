@@ -42,7 +42,7 @@ Map the existing `dark-*` and `light-*` tokens from `UI/epino_ai_neon_ai_dashboa
 ### B. Typography, Data Density & Copy Discipline
 - **Font pairing & rhythm:** Use `Inter` with strict tabular alignment (`tabular-nums`) on all timestamps, storage meters (`42.6 GB / 100 GB`), task counters, and progress percentages.
 - **Line lengths & truncation:** Cap prose under ~80 characters; use `min-w-0` + `truncate` on dense list items (tasks, recent activity, authorized file rows) so desktop panels never overflow horizontally.
-- **Intentional copy:** Use plain, active-voice labels matching user goals (`Summarize PDF`, `Revoke Access`, `Approve & Send`), and treat empty/error states as clear recovery guidance (e.g., missing `UMICON 2.0` model files or unconfigured OAuth credentials — never fake success).
+- **Intentional copy:** Use plain, active-voice labels matching user goals (`Summarize PDF`, `Revoke Access`, `Approve & Send`), and treat empty/error states as clear recovery guidance (e.g., missing `UNICON 2.0` model files or unconfigured OAuth credentials — never fake success).
 
 ### C. Advanced Desktop Shell & Component Composition
 - **Viewport-locked scroll discipline:** Maintain the `h-screen overflow-hidden` outer desktop shell with `min-h-0` inner scroll containers (`.neon-scroll`) so the left sidebar and bottom AI prompt bar stay anchored while module views scroll smoothly.

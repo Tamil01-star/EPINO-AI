@@ -65,7 +65,7 @@ export interface SystemStatusSnapshot {
 }
 
 export interface ModelStatusResponse {
-  model: 'umicon-2.0';
+  model: 'unicon-2.0';
   status: 'ready' | 'loading' | 'unavailable' | 'error';
   available_offline: boolean;
   loaded: boolean;

@@ -56,7 +56,7 @@ def _parse_intent_node(state: AgentWorkflowState) -> AgentWorkflowState:
         steps = [
             "Locate document inside authorized folders",
             "Extract text with source/page metadata",
-            "Summarize or analyze locally with UMICON 2.0",
+            "Summarize or analyze locally with UNICON 2.0",
         ]
     elif any(k in msg for k in ("search", "knowledge", "index", "files", "folder")):
         intent = "files_or_kb"
@@ -71,7 +71,7 @@ def _parse_intent_node(state: AgentWorkflowState) -> AgentWorkflowState:
         intent = "chat"
         tool = None
         requires_approval = False
-        steps = ["Generate local response with UMICON 2.0"]
+        steps = ["Generate local response with UNICON 2.0"]
 
     return {
         "intent": intent,
@@ -134,7 +134,7 @@ async def run_agent_command(
 ) -> dict[str, Any]:
     task = db.create_task(
         user_request=message,
-        description="Analyzing request via UMICON 2.0",
+        description="Analyzing request via UNICON 2.0",
         status="Running",
     )
     db.add_message(session_id, "user", message)
