@@ -31,6 +31,7 @@ local_data/*
 # Large Model Weights & Checkpoints (keep README)
 models/unicon-2.0/*
 !models/unicon-2.0/README.md
+models/ollama/
 *.safetensors
 *.pt
 *.pth
