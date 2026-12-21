@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { NAV_MODULES } from '../data/modules';
-import type { ModuleId, ThemeMode } from '../types/epino';
+import type { AuthSession, ModuleId, ThemeMode } from '../types/epino';
 
 interface TopBarProps {
   activeModule: ModuleId;
@@ -10,6 +10,8 @@ interface TopBarProps {
   onThemeChange: (mode: ThemeMode) => void;
   pendingApprovalCount: number;
   onOpenNotifications: () => void;
+  authSession: AuthSession | null;
+  onOpenAccount: () => void;
 }
 
 export function TopBar({
@@ -20,6 +22,8 @@ export function TopBar({
   onThemeChange,
   pendingApprovalCount,
   onOpenNotifications,
+  authSession,
+  onOpenAccount,
 }: TopBarProps) {
   const searchRef = useRef<HTMLInputElement>(null);
   const current =
@@ -160,21 +164,28 @@ export function TopBar({
           ) : null}
         </button>
 
-        <div className="flex items-center gap-2 pl-1">
+        <button
+          type="button"
+          onClick={onOpenAccount}
+          className="flex items-center gap-2 pl-1 rounded-full hover:opacity-90 text-left"
+          aria-label="Account and cloud sync"
+        >
           <img
             src="/logo.jpeg"
             alt="User profile"
             className="w-8 h-8 rounded-full object-cover border border-[#38BDF8]/60"
           />
           <div className="hidden md:flex flex-col leading-tight">
-            <span className="font-title text-[12px] font-semibold text-[var(--text-primary)]">
-              Local User
+            <span className="font-title text-[12px] font-semibold text-[var(--text-primary)] max-w-[130px] truncate">
+              {authSession?.authenticated && authSession.email
+                ? authSession.email
+                : 'Local User'}
             </span>
             <span className="font-secondary text-[10px] text-[var(--text-muted)]">
-              Edge-First Mode
+              {authSession?.authenticated ? 'Cloud Synced' : 'Edge-First Mode'}
             </span>
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );

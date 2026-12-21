@@ -286,7 +286,7 @@ async def run_agent_command(
             async def _fallback_executor(payload: dict[str, Any]) -> dict[str, Any]:
                 raise EpinoAppException(
                     EpinoError(
-                        code=EpinoErrorCode.PERMISSION_DENIED,
+                        code=EpinoErrorCode.FILE_ACCESS_DENIED,
                         user_message=f"No registered tool executor for '{tool_name}'.",
                         remediation="Use an explicit supported tool or module workflow.",
                         retryable=False,

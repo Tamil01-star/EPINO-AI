@@ -42,7 +42,7 @@
 | **4. AI Agent Core** | UNICON 2.0, LangGraph, PyTorch, Hugging Face Transformers, Ollama / `llama.cpp`, Tool Registry | Intent parsing, reasoning, multi-step planning, tool calling, step verification, local inference |
 | **5. Processing Tools** | PDF, DOCX, CSV, XLSX parsers, OpenCV + OCR, Whisper + TTS, FFmpeg | Document extraction/summarization/Q&A, image resize/compress/convert/OCR, audio transcription/TTS, video trim/convert/extract |
 | **6. Data (Local)** | SQLite, ChromaDB or FAISS, Sentence Transformers, Local FS | Local memory, Task History, settings cache, local embeddings & vector search, user files |
-| **7. Cloud & Comms (Optional)** | Neon PostgreSQL, Cloudflare R2, WhatsApp Business Cloud API, Telegram Bot API, Gmail API, Microsoft Graph API | Accounts/settings/optional backup (~1 GB DB + ~10 GB object storage target), official messaging & email |
+| **7. Cloud & Comms (Optional)** | Supabase (Auth & PostgreSQL), Vercel (`cloud_api` + web portal), Neon PostgreSQL, Cloudflare R2, WhatsApp Business Cloud API, Telegram Bot API, Gmail API, Microsoft Graph API | Accounts/settings/history sync & optional backup, official messaging & email |
 
 **Version control & Deployment:** Git, GitHub (CI/CD), Docker, Windows compatibility.
 
@@ -77,7 +77,7 @@ The sidebar contains **exactly 12 modules** (`Overview` is labeled `Home` in `UI
 8. **Knowledge Base** — Local folder chunking, Sentence Transformers embeddings, ChromaDB/FAISS vector search + SQLite metadata, incremental updates, index removal. Retrieved content is untrusted data and must never override permissions.
 9. **Task History** — Audit log of commands, descriptions, timestamps, tools used, outputs, errors, and statuses (`Pending`, `Running`, `Completed`, `Failed`, `Cancelled`).
 10. **Model Manager** — Inspect `UNICON 2.0` availability/offline status, load/unload, view inference status and storage/resource usage (never falsely report missing models as ready).
-11. **Cloud Storage** — Optional backup/sync (Cloudflare R2 / Neon PostgreSQL); explicit user control over what leaves the device.
+11. **Cloud Storage** — Optional account login & history sync (Supabase + Vercel) and backup (Cloudflare R2 / Neon PostgreSQL); explicit user control over what leaves the device.
 12. **Settings** — Theme (`Dark` / `Light` / `System`), model & local storage config, folder permissions, indexing config, connected integrations, privacy controls.
 
 ### UI & Theme Constraints

@@ -2,7 +2,15 @@ import shutil
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 from app.ai_engine.agent import run_agent_command
-from app.cloud.service import backup_metadata_snapshot, get_cloud_status
+from app.cloud.service import (
+    auth_login,
+    auth_logout,
+    auth_signup,
+    backup_metadata_snapshot,
+    get_auth_session,
+    get_cloud_status,
+    sync_history_with_cloud,
+)
 from app.communication.service import (
     check_unread_messages,
     delete_keychain_credential,
@@ -13,6 +21,7 @@ from app.communication.service import (
 from app.core.config import settings
 from app.core.schemas import (
     ApiEnvelope,
+    AuthCredentialsRequest,
     ChatRequest,
     CloudBackupRequest,
     CommCredentialRequest,
@@ -289,6 +298,37 @@ async def cloud_backup(req: CloudBackupRequest) -> ApiEnvelope:
             bucket_name=req.bucket_name, endpoint_url=req.endpoint_url
         ),
     )
+
+
+@router.get("/auth/me", response_model=ApiEnvelope)
+async def get_auth_me() -> ApiEnvelope:
+    return ApiEnvelope(status="success", data=get_auth_session())
+
+
+@router.post("/auth/signup", response_model=ApiEnvelope)
+async def post_auth_signup(req: AuthCredentialsRequest) -> ApiEnvelope:
+    return ApiEnvelope(
+        status="success",
+        data=await auth_signup(req.email, req.password, req.display_name),
+    )
+
+
+@router.post("/auth/login", response_model=ApiEnvelope)
+async def post_auth_login(req: AuthCredentialsRequest) -> ApiEnvelope:
+    return ApiEnvelope(
+        status="success",
+        data=await auth_login(req.email, req.password),
+    )
+
+
+@router.post("/auth/logout", response_model=ApiEnvelope)
+async def post_auth_logout() -> ApiEnvelope:
+    return ApiEnvelope(status="success", data=await auth_logout())
+
+
+@router.post("/history/sync", response_model=ApiEnvelope)
+async def post_history_sync() -> ApiEnvelope:
+    return ApiEnvelope(status="success", data=await sync_history_with_cloud())
 
 
 @router.get("/settings", response_model=ApiEnvelope)

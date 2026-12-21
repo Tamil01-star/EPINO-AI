@@ -9,6 +9,7 @@ import { ModuleWorkspace } from './pages/ModuleWorkspace';
 import {
   authorizeFolderApi,
   browseFolder,
+  getAuthSessionApi,
   getModelStatus,
   getSettingsApi,
   getSystemStatus,
@@ -34,6 +35,7 @@ import {
 import type {
   AppSettings,
   ApprovalRequest,
+  AuthSession,
   AuthorizedFolder,
   ChatMessage,
   CommunicationAccount,
@@ -64,6 +66,7 @@ export function App() {
   const [searchHits, setSearchHits] = useState<SearchHit[]>([]);
   const [commAccounts, setCommAccounts] = useState<CommunicationAccount[]>([]);
   const [pendingApproval, setPendingApproval] = useState<ApprovalRequest | null>(null);
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
 
   const [settings, setSettings] = useState<AppSettings>({
     theme,
@@ -75,7 +78,7 @@ export function App() {
   });
 
   const refreshBackendState = useCallback(async () => {
-    const [statusRes, modelRes, tasksRes, foldersRes, commsRes, settingsRes] =
+    const [statusRes, modelRes, tasksRes, foldersRes, commsRes, settingsRes, authRes] =
       await Promise.all([
         getSystemStatus(),
         getModelStatus(),
@@ -83,6 +86,7 @@ export function App() {
         listAuthorizedFolders(),
         listCommunicationAccounts(),
         getSettingsApi(),
+        getAuthSessionApi(),
       ]);
 
     if (statusRes.ok) {
@@ -101,6 +105,7 @@ export function App() {
       setSettings(settingsRes.data);
       setTheme(settingsRes.data.theme);
     }
+    if (authRes.ok) setAuthSession(authRes.data);
   }, [setTheme]);
 
   useEffect(() => {
@@ -249,6 +254,8 @@ export function App() {
               onThemeChange={handleThemeChange}
               pendingApprovalCount={pendingApproval ? 1 : 0}
               onOpenNotifications={() => setActiveModule('task-history')}
+              authSession={authSession}
+              onOpenAccount={() => setActiveModule('cloud-storage')}
             />
 
             {activeModule === 'home' ? (
@@ -327,6 +334,8 @@ export function App() {
                   void updateSettingsApi(next);
                 }}
                 onThemeChange={handleThemeChange}
+                authSession={authSession}
+                onAuthChange={setAuthSession}
               />
             )}
           </main>

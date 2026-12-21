@@ -1,8 +1,9 @@
 import type {
   AppSettings,
   ApprovalRequest,
+  AuthSession,
   AuthorizedFolder,
-  CommPlatform,
+  ChatMessage,
   CommunicationAccount,
   DocumentCitation,
   EpinoError,
@@ -12,6 +13,14 @@ import type {
   SystemStatusSnapshot,
   TaskRecord,
 } from '../types/epino';
+
+import type { CommPlatform } from '../types/epino';
+
+let webAuthToken: string | null = null;
+
+export function setWebAuthToken(token: string | null): void {
+  webAuthToken = token;
+}
 
 function getApiBase(): string {
   const configured = import.meta.env.VITE_EPINO_API_URL;
@@ -43,6 +52,7 @@ async function requestJson<T>(
       ...init,
       headers: {
         'Content-Type': 'application/json',
+        ...(webAuthToken ? { Authorization: `Bearer ${webAuthToken}` } : {}),
         ...(init?.headers ?? {}),
       },
     });
@@ -380,5 +390,54 @@ export async function updateSettingsApi(
   return requestJson<AppSettings>('/v1/settings', {
     method: 'PUT',
     body: JSON.stringify(updates),
+  });
+}
+
+export async function getAuthSessionApi(): Promise<ApiResult<AuthSession>> {
+  return requestJson<AuthSession>('/v1/auth/me');
+}
+
+export async function signUpApi(
+  email: string,
+  password: string,
+  displayName?: string,
+): Promise<ApiResult<AuthSession>> {
+  const res = await requestJson<AuthSession>('/v1/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, display_name: displayName }),
+  });
+  if (res.ok && res.data.access_token) {
+    setWebAuthToken(res.data.access_token);
+  }
+  return res;
+}
+
+export async function loginApi(
+  email: string,
+  password: string,
+): Promise<ApiResult<AuthSession>> {
+  const res = await requestJson<AuthSession>('/v1/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+  if (res.ok && res.data.access_token) {
+    setWebAuthToken(res.data.access_token);
+  }
+  return res;
+}
+
+export async function logoutApi(): Promise<ApiResult<AuthSession>> {
+  const res = await requestJson<AuthSession>('/v1/auth/logout', { method: 'POST' });
+  setWebAuthToken(null);
+  return res;
+}
+
+export async function syncHistoryApi(
+  tasks: TaskRecord[],
+  conversations: ChatMessage[],
+): Promise<ApiResult<{ synced_tasks: number; synced_conversations: number }>> {
+  return requestJson('/v1/history/sync', {
+    method: 'POST',
+    body: JSON.stringify({ tasks, conversations }),
   });
 }

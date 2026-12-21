@@ -169,3 +169,11 @@ export interface AppSettings {
   privacy_redact_logs: boolean;
   cloud_backup_enabled: boolean;
 }
+
+export interface AuthSession {
+  authenticated: boolean;
+  email: string | null;
+  cloud_configured?: boolean;
+  access_token?: string | null;
+  confirmation_required?: boolean;
+}

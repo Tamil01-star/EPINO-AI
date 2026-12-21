@@ -263,5 +263,48 @@ class LocalDatabase:
                 )
         return self.get_settings()
 
+    def upsert_synced_task(self, task: dict) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO task_history (id, user_request, description, status, tools_used, output_location, error_detail, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    status = excluded.status,
+                    tools_used = excluded.tools_used,
+                    output_location = excluded.output_location,
+                    error_detail = excluded.error_detail,
+                    updated_at = excluded.updated_at
+                WHERE excluded.updated_at >= task_history.updated_at
+                """,
+                (
+                    task["id"],
+                    task["user_request"],
+                    task["description"],
+                    task["status"],
+                    json.dumps(task.get("tools_used", [])),
+                    task.get("output_location"),
+                    task.get("error_detail"),
+                    task["created_at"],
+                    task["updated_at"],
+                ),
+            )
+
+    def upsert_synced_message(self, msg: dict) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO conversations (id, session_id, role, content, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    msg["id"],
+                    msg.get("session_id", "default"),
+                    msg["role"],
+                    msg["content"],
+                    msg["created_at"],
+                ),
+            )
+
 
 db = LocalDatabase()

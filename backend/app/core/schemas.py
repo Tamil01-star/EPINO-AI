@@ -145,6 +145,12 @@ class CloudBackupRequest(BaseModel):
     endpoint_url: str | None = None
 
 
+class AuthCredentialsRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=6, max_length=256)
+    display_name: str | None = None
+
+
 class CommCredentialRequest(BaseModel):
     key: Literal[
         "whatsapp_access_token",
@@ -157,6 +163,9 @@ class CommCredentialRequest(BaseModel):
         "r2_secret_access_key",
         "r2_endpoint_url",
         "r2_bucket_name",
+        "supabase_url",
+        "supabase_anon_key",
+        "cloud_api_url",
     ]
     value: str = Field(min_length=1)
 

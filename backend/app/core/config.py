@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     storage_quota_gb: float = 100.0
     min_free_storage_gb: float = 1.0
     api_token: str = ""
+    cloud_api_url: str = ""
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
 
 
 settings = Settings()

@@ -13,6 +13,7 @@ def test_fastapi_status_folders_settings_and_revocation(tmp_path: Path, monkeypa
     monkeypatch.setattr("app.api.routes.db", test_db)
     monkeypatch.setattr("app.file_manager.service.db", test_db)
     monkeypatch.setattr("app.security.path_guard.db", test_db)
+    monkeypatch.setattr("app.cloud.service._kc_get", lambda _k: None)
 
     with TestClient(app) as client:
         status_resp = client.get("/v1/status")
@@ -47,3 +48,28 @@ def test_fastapi_status_folders_settings_and_revocation(tmp_path: Path, monkeypa
         put_settings = client.put("/v1/settings", json={"theme": "light", "privacy_redact_logs": True})
         assert put_settings.status_code == 200
         assert put_settings.json()["data"]["theme"] == "light"
+
+        auth_me = client.get("/v1/auth/me")
+        assert auth_me.status_code == 200
+        assert auth_me.json()["data"]["authenticated"] is False
+
+        sync_unauth = client.post("/v1/history/sync")
+        assert sync_unauth.status_code == 401
+
+
+def test_vercel_cloud_api_contract() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "cloud_api_main",
+        str(Path(__file__).resolve().parents[1] / "cloud_api" / "main.py"),
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    with TestClient(mod.app) as client:
+        st = client.get("/v1/status")
+        assert st.status_code == 200
+        assert st.json()["data"]["backend_connected"] is True
+        assert client.get("/v1/history/tasks").status_code == 401
