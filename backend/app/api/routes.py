@@ -1,3 +1,6 @@
+import asyncio
+import os
+from pathlib import Path
 import shutil
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
@@ -68,16 +71,44 @@ from app.workflows.engine import (
 router = APIRouter(prefix="/v1")
 
 
+def _measure_app_data_bytes(root: Path) -> int:
+    """Fast scan of EPINO AI runtime data excluding dev toolchains (Rust/Cargo/npm/pip)."""
+    if not root.exists():
+        return 0
+    total = 0
+    stack = [root]
+    skip_dirs = {"toolchains", "pip", "npm"}
+    while stack:
+        current = stack.pop()
+        try:
+            with os.scandir(current) as it:
+                for entry in it:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            if entry.name not in skip_dirs:
+                                stack.append(Path(entry.path))
+                        elif entry.is_file(follow_symlinks=False):
+                            total += entry.stat(follow_symlinks=False).st_size
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+    return total
+
+
 @router.get("/status", response_model=ApiEnvelope)
 async def get_status() -> ApiEnvelope:
     model_info = model_manager.get_status()
-    cloud_info = get_cloud_status()
-    if settings.local_data_dir.exists():
-        total = sum(p.stat().st_size for p in settings.local_data_dir.rglob("*") if p.is_file())
-        disk_used_gb = round(total / (1024**3), 3)
-    else:
-        disk_used_gb = 0.0
+    cloud_info = await asyncio.to_thread(get_cloud_status)
+    total = await asyncio.to_thread(_measure_app_data_bytes, settings.local_data_dir)
+    disk_used_gb = round(total / (1024**3), 3)
     free_gb = round(shutil.disk_usage(settings.project_root).free / (1024**3), 2)
+
+    cloud_label = (
+        "Configured"
+        if cloud_info["configured"]
+        else ("Supabase Ready" if cloud_info.get("supabase_configured") else "Optional (Offline OK)")
+    )
 
     return ApiEnvelope(
         status="success",
@@ -86,7 +117,7 @@ async def get_status() -> ApiEnvelope:
             "local_ai_ready": bool(model_info["loaded"]),
             "local_ai_label": "UNICON 2.0 Ready" if model_info["loaded"] else "Not Loaded",
             "cloud_optional_configured": cloud_info["configured"],
-            "cloud_label": "Configured" if cloud_info["configured"] else "Optional (Offline OK)",
+            "cloud_label": cloud_label,
             "storage_used_gb": disk_used_gb,
             "storage_quota_gb": settings.storage_quota_gb,
             "disk_free_gb": free_gb,
