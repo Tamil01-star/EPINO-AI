@@ -179,6 +179,20 @@ def synthesize_speech_local(text: str, output_path: str) -> dict[str, Any]:
     return {"output_path": str(dst), "output_bytes": dst.stat().st_size}
 
 
+def resolve_ffmpeg_binary() -> str | None:
+    """Locate ffmpeg from system PATH or the project-local imageio-ffmpeg binary."""
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    try:
+        import imageio_ffmpeg
+
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+        return exe if Path(exe).exists() else None
+    except Exception:
+        return None
+
+
 def run_ffmpeg_media_op(
     source_path: str,
     output_path: str,
@@ -187,13 +201,13 @@ def run_ffmpeg_media_op(
     end_sec: float | None = None,
 ) -> dict[str, Any]:
     """Safe, parameterized FFmpeg runner (no raw shell string interpolation)."""
-    ffmpeg_bin = shutil.which("ffmpeg")
+    ffmpeg_bin = resolve_ffmpeg_binary()
     if not ffmpeg_bin:
         raise EpinoAppException(
             EpinoError(
                 code=EpinoErrorCode.MEDIA_PROCESSING_FAILED,
-                user_message="FFmpeg binary is not installed on PATH.",
-                remediation="Install FFmpeg and add it to PATH before running video/audio conversions.",
+                user_message="FFmpeg binary is not available.",
+                remediation="Install FFmpeg on PATH or 'imageio-ffmpeg' in backend/.venv.",
                 retryable=False,
             ),
             status_code=503,

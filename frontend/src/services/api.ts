@@ -316,6 +316,33 @@ export async function draftCommunicationApi(payload: {
   });
 }
 
+export async function checkUnreadMessagesApi(
+  platform: CommPlatform,
+  limit = 5,
+): Promise<
+  ApiResult<{
+    platform: string;
+    count: number;
+    items: Array<{ sender: string; subject: string; snippet: string }>;
+    summary: string;
+  }>
+> {
+  return requestJson('/v1/communication/unread', {
+    method: 'POST',
+    body: JSON.stringify({ platform, limit }),
+  });
+}
+
+export async function backupCloudSnapshotApi(payload?: {
+  bucket_name?: string;
+  endpoint_url?: string;
+}): Promise<ApiResult<{ exported_at: string; targets: string[]; bytes: number }>> {
+  return requestJson('/v1/cloud/backup', {
+    method: 'POST',
+    body: JSON.stringify(payload ?? {}),
+  });
+}
+
 export async function saveCommCredentialApi(
   key: string,
   value: string,

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  checkUnreadMessagesApi,
   deleteCommCredentialApi,
   draftCommunicationApi,
   saveCommCredentialApi,
@@ -30,7 +31,23 @@ export function CommunicationPanel({
   const [instruction, setInstruction] = useState('');
   const [credKey, setCredKey] = useState('gmail_oauth_token');
   const [credValue, setCredValue] = useState('');
+  const [unreadResult, setUnreadResult] = useState<string>('');
   const [busy, setBusy] = useState(false);
+
+  const handleCheckUnread = async () => {
+    setBusy(true);
+    const res = await checkUnreadMessagesApi(platform, 5);
+    setBusy(false);
+    if (!res.ok) return onError(res.error);
+    const lines = res.data.items.map(
+      (i) => `• ${i.sender} — ${i.subject}\n  ${i.snippet}`,
+    );
+    setUnreadResult(
+      `[${res.data.platform.toUpperCase()}] ${res.data.count} unread\n${res.data.summary}${
+        lines.length ? `\n\n${lines.join('\n')}` : ''
+      }`,
+    );
+  };
 
   const handleDraft = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,14 +138,35 @@ export function CommunicationPanel({
           placeholder="What should UNICON 2.0 draft?"
           className="w-full rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] p-2.5 text-[var(--text-primary)]"
         />
-        <button
-          type="submit"
-          disabled={busy || !recipient.trim() || !instruction.trim()}
-          className="px-4 py-1.5 rounded-[8px] bg-[#6366F1] text-white font-medium disabled:opacity-45"
-        >
-          {busy ? 'Drafting...' : 'Prepare Draft for Approval'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            disabled={busy || !recipient.trim() || !instruction.trim()}
+            className="px-4 py-1.5 rounded-[8px] bg-[#6366F1] text-white font-medium disabled:opacity-45"
+          >
+            {busy ? 'Working...' : 'Prepare Draft for Approval'}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleCheckUnread()}
+            className="px-4 py-1.5 rounded-[8px] border border-[var(--border-strong)] text-[var(--text-primary)] disabled:opacity-45"
+          >
+            Check &amp; Summarize Unread
+          </button>
+        </div>
       </form>
+
+      {unreadResult ? (
+        <div className="rounded-[12px] border border-[var(--border-subtle)] epino-card-row p-3.5">
+          <h3 className="font-semibold text-[var(--text-primary)] mb-1">
+            Unread Inbox Check
+          </h3>
+          <pre className="whitespace-pre-wrap font-body text-[11.5px] text-[var(--text-secondary)]">
+            {unreadResult}
+          </pre>
+        </div>
+      ) : null}
 
       <form
         onSubmit={(e) => void handleSaveCred(e)}

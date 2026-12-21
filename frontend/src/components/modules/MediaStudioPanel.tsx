@@ -18,6 +18,8 @@ export function MediaStudioPanel({ onError }: MediaStudioPanelProps) {
   const [outputPath, setOutputPath] = useState('');
   const [quality, setQuality] = useState(80);
   const [videoOp, setVideoOp] = useState<'trim' | 'extract_audio' | 'convert'>('convert');
+  const [startSec, setStartSec] = useState('0');
+  const [endSec, setEndSec] = useState('');
   const [ttsText, setTtsText] = useState('');
   const [busy, setBusy] = useState(false);
   const [resultText, setResultText] = useState('');
@@ -71,10 +73,14 @@ export function MediaStudioPanel({ onError }: MediaStudioPanelProps) {
   const handleVideoRun = async () => {
     if (!sourcePath.trim() || !outputPath.trim()) return;
     setBusy(true);
+    const parsedStart = startSec.trim() ? Number(startSec) : undefined;
+    const parsedEnd = endSec.trim() ? Number(endSec) : undefined;
     const res = await processVideoApi({
       source_path: sourcePath.trim(),
       output_path: outputPath.trim(),
       operation: videoOp,
+      start_sec: videoOp === 'trim' && Number.isFinite(parsedStart) ? parsedStart : undefined,
+      end_sec: videoOp === 'trim' && Number.isFinite(parsedEnd) ? parsedEnd : undefined,
     });
     setBusy(false);
     if (!res.ok) return onError(res.error);
@@ -192,7 +198,7 @@ export function MediaStudioPanel({ onError }: MediaStudioPanelProps) {
         ) : null}
 
         {tab === 'video' ? (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={videoOp}
               onChange={(e) =>
@@ -204,6 +210,28 @@ export function MediaStudioPanel({ onError }: MediaStudioPanelProps) {
               <option value="extract_audio">Extract Audio</option>
               <option value="trim">Trim Video</option>
             </select>
+            {videoOp === 'trim' ? (
+              <>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  value={startSec}
+                  onChange={(e) => setStartSec(e.target.value)}
+                  placeholder="Start sec"
+                  className="w-24 h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] px-2.5 text-[var(--text-primary)]"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  value={endSec}
+                  onChange={(e) => setEndSec(e.target.value)}
+                  placeholder="End sec"
+                  className="w-24 h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] px-2.5 text-[var(--text-primary)]"
+                />
+              </>
+            ) : null}
             <button
               type="button"
               disabled={busy}

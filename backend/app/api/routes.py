@@ -2,8 +2,9 @@ import shutil
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 from app.ai_engine.agent import run_agent_command
-from app.cloud.service import get_cloud_status
+from app.cloud.service import backup_metadata_snapshot, get_cloud_status
 from app.communication.service import (
+    check_unread_messages,
     delete_keychain_credential,
     list_account_statuses,
     prepare_communication_draft,
@@ -13,8 +14,10 @@ from app.core.config import settings
 from app.core.schemas import (
     ApiEnvelope,
     ChatRequest,
+    CloudBackupRequest,
     CommCredentialRequest,
     CommDraftRequest,
+    CommUnreadRequest,
     DocumentRequest,
     ExecuteRequest,
     FolderAuthRequest,
@@ -255,6 +258,12 @@ async def draft_communication(req: CommDraftRequest) -> ApiEnvelope:
     return ApiEnvelope(status="awaiting_approval", data=res)
 
 
+@router.post("/communication/unread", response_model=ApiEnvelope)
+async def unread_communication(req: CommUnreadRequest) -> ApiEnvelope:
+    res = await check_unread_messages(req.platform, limit=req.limit)
+    return ApiEnvelope(status="success", data=res)
+
+
 @router.post("/communication/credentials", response_model=ApiEnvelope)
 async def save_comm_credential(req: CommCredentialRequest) -> ApiEnvelope:
     store_keychain_credential(req.key, req.value)
@@ -270,6 +279,16 @@ async def remove_comm_credential(key: str = Query(..., min_length=1)) -> ApiEnve
 @router.get("/cloud/status", response_model=ApiEnvelope)
 async def cloud_status() -> ApiEnvelope:
     return ApiEnvelope(status="success", data=get_cloud_status())
+
+
+@router.post("/cloud/backup", response_model=ApiEnvelope)
+async def cloud_backup(req: CloudBackupRequest) -> ApiEnvelope:
+    return ApiEnvelope(
+        status="success",
+        data=backup_metadata_snapshot(
+            bucket_name=req.bucket_name, endpoint_url=req.endpoint_url
+        ),
+    )
 
 
 @router.get("/settings", response_model=ApiEnvelope)

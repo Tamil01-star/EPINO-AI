@@ -236,3 +236,144 @@ def _missing_cred_error(provider: str) -> EpinoAppException:
         ),
         status_code=401,
     )
+
+
+async def check_unread_messages(platform: str, limit: int = 5) -> dict[str, Any]:
+    """Fetches recent unread messages from Gmail, Outlook, or Telegram via official APIs."""
+    from app.model_manager.adapter import model_manager
+    from app.security.prompt_guard import wrap_untrusted_context
+
+    items: list[dict[str, str]] = []
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            if platform == "gmail":
+                token = _get_secret("gmail_oauth_token")
+                if not token:
+                    raise _missing_cred_error("Gmail API OAuth")
+                list_resp = await client.get(
+                    "https://gmail.googleapis.com/gmail/v1/users/me/messages",
+                    headers={"Authorization": f"Bearer {token}"},
+                    params={"q": "is:unread", "maxResults": limit},
+                )
+                list_resp.raise_for_status()
+                for msg in list_resp.json().get("messages", [])[:limit]:
+                    detail = await client.get(
+                        f"https://gmail.googleapis.com/gmail/v1/users/me/messages/{msg['id']}",
+                        headers={"Authorization": f"Bearer {token}"},
+                        params={"format": "metadata", "metadataHeaders": ["From", "Subject"]},
+                    )
+                    detail.raise_for_status()
+                    payload = detail.json()
+                    headers = {
+                        h["name"]: h["value"]
+                        for h in payload.get("payload", {}).get("headers", [])
+                    }
+                    items.append(
+                        {
+                            "sender": headers.get("From", "Unknown"),
+                            "subject": headers.get("Subject", "(No subject)"),
+                            "snippet": str(payload.get("snippet", "")),
+                        }
+                    )
+            elif platform == "outlook":
+                token = _get_secret("ms_graph_oauth_token")
+                if not token:
+                    raise _missing_cred_error("Microsoft Graph API OAuth")
+                resp = await client.get(
+                    "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages",
+                    headers={"Authorization": f"Bearer {token}"},
+                    params={
+                        "$filter": "isRead eq false",
+                        "$top": limit,
+                        "$select": "subject,from,bodyPreview",
+                    },
+                )
+                resp.raise_for_status()
+                for msg in resp.json().get("value", []):
+                    sender = msg.get("from", {}).get("emailAddress", {}).get("address", "Unknown")
+                    items.append(
+                        {
+                            "sender": str(sender),
+                            "subject": str(msg.get("subject") or "(No subject)"),
+                            "snippet": str(msg.get("bodyPreview") or ""),
+                        }
+                    )
+            elif platform == "telegram":
+                token = _get_secret("telegram_bot_token")
+                if not token:
+                    raise _missing_cred_error("Telegram Bot API")
+                resp = await client.post(
+                    f"https://api.telegram.org/bot{token}/getUpdates",
+                    json={"limit": limit},
+                )
+                resp.raise_for_status()
+                for upd in resp.json().get("result", [])[-limit:]:
+                    message = upd.get("message") or upd.get("edited_message") or {}
+                    sender = message.get("from", {}).get("username") or str(
+                        message.get("chat", {}).get("id", "unknown")
+                    )
+                    items.append(
+                        {
+                            "sender": sender,
+                            "subject": "Telegram chat message",
+                            "snippet": str(message.get("text") or ""),
+                        }
+                    )
+            elif platform == "whatsapp":
+                raise EpinoAppException(
+                    EpinoError(
+                        code=EpinoErrorCode.COMMUNICATION_API_FAILED,
+                        user_message="WhatsApp Business Cloud API delivers inbound messages via webhook rather than polling.",
+                        remediation="Use WhatsApp Business Cloud API for outbound template/approved-session sends.",
+                        retryable=False,
+                    ),
+                    status_code=400,
+                )
+            else:
+                raise EpinoAppException(
+                    EpinoError(
+                        code=EpinoErrorCode.COMMUNICATION_API_FAILED,
+                        user_message=f"Unsupported communication platform '{platform}'.",
+                        remediation="Supported platforms: gmail, outlook, telegram, whatsapp.",
+                        retryable=False,
+                    ),
+                    status_code=400,
+                )
+    except EpinoAppException:
+        raise
+    except httpx.ConnectError as exc:
+        raise EpinoAppException(
+            EpinoError(
+                code=EpinoErrorCode.NETWORK_UNAVAILABLE,
+                user_message="Network unavailable while checking unread messages.",
+                remediation=str(exc),
+                retryable=True,
+            ),
+            status_code=503,
+        ) from exc
+    except httpx.HTTPStatusError as exc:
+        raise EpinoAppException(
+            EpinoError(
+                code=EpinoErrorCode.COMMUNICATION_API_FAILED,
+                user_message=f"{platform} API rejected unread check (HTTP {exc.response.status_code}).",
+                remediation="Verify OAuth scopes/token validity in OS keychain.",
+                retryable=False,
+            ),
+            status_code=exc.response.status_code,
+        ) from exc
+
+    summary = ""
+    if items and model_manager.get_status()["loaded"]:
+        wrapped = "\n".join(
+            wrap_untrusted_context(f"{i['sender']} - {i['subject']}", i["snippet"])
+            for i in items
+        )
+        summary = await model_manager.generate(
+            f"Summarize these {platform} unread messages concisely without inventing facts:\n\n{wrapped}"
+        )
+    elif items:
+        summary = "UNICON 2.0 is not loaded; showing fetched unread message headers/snippets."
+    else:
+        summary = f"No unread messages found on {platform}."
+
+    return {"platform": platform, "count": len(items), "items": items, "summary": summary}

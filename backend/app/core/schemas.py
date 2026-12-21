@@ -135,6 +135,16 @@ class CommDraftRequest(BaseModel):
     instruction: str = Field(min_length=1, max_length=8000)
 
 
+class CommUnreadRequest(BaseModel):
+    platform: Literal["whatsapp", "telegram", "gmail", "outlook"]
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class CloudBackupRequest(BaseModel):
+    bucket_name: str | None = None
+    endpoint_url: str | None = None
+
+
 class CommCredentialRequest(BaseModel):
     key: Literal[
         "whatsapp_access_token",
@@ -145,6 +155,8 @@ class CommCredentialRequest(BaseModel):
         "neon_database_url",
         "r2_access_key_id",
         "r2_secret_access_key",
+        "r2_endpoint_url",
+        "r2_bucket_name",
     ]
     value: str = Field(min_length=1)
 

@@ -5,7 +5,13 @@ import { MediaStudioPanel } from '../components/modules/MediaStudioPanel';
 import { WorkflowsPanel } from '../components/modules/WorkflowsPanel';
 import { ErrorBanner, TaskStatusBadge } from '../components/StatusBadges';
 import { NAV_MODULES } from '../data/modules';
-import { indexKbFolderApi, isTauriRuntime, removeKbIndexApi } from '../services/api';
+import {
+  backupCloudSnapshotApi,
+  indexKbFolderApi,
+  isTauriRuntime,
+  removeKbIndexApi,
+  saveCommCredentialApi,
+} from '../services/api';
 import type {
   AppSettings,
   ApprovalRequest,
@@ -80,6 +86,9 @@ export function ModuleWorkspace({
   const [selectedFolder, setSelectedFolder] = useState<string>('');
   const [manualFolderPath, setManualFolderPath] = useState<string>('');
   const [kbNotice, setKbNotice] = useState<string>('');
+  const [cloudCredKey, setCloudCredKey] = useState('neon_database_url');
+  const [cloudCredVal, setCloudCredVal] = useState('');
+  const [cloudNotice, setCloudNotice] = useState('');
   const meta = NAV_MODULES.find((m) => m.id === moduleId);
   const inTauri = isTauriRuntime();
 
@@ -515,7 +524,7 @@ export function ModuleWorkspace({
       ) : null}
 
       {moduleId === 'cloud-storage' ? (
-        <div className="rounded-[12px] border border-[var(--border-subtle)] epino-card-row p-4 text-[12px] space-y-2">
+        <div className="rounded-[12px] border border-[var(--border-subtle)] epino-card-row p-4 text-[12px] space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold text-[var(--text-primary)]">
               Optional Cloud Backup &amp; Sync (Cloudflare R2 / Neon PostgreSQL)
@@ -528,6 +537,62 @@ export function ModuleWorkspace({
             Local AI, embeddings, and user files work completely offline without cloud
             storage. Private files are never uploaded automatically without explicit consent.
           </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={cloudCredKey}
+              onChange={(e) => setCloudCredKey(e.target.value)}
+              className="h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] px-2.5 text-[var(--text-primary)]"
+            >
+              <option value="neon_database_url">neon_database_url</option>
+              <option value="r2_access_key_id">r2_access_key_id</option>
+              <option value="r2_secret_access_key">r2_secret_access_key</option>
+              <option value="r2_endpoint_url">r2_endpoint_url</option>
+              <option value="r2_bucket_name">r2_bucket_name</option>
+            </select>
+            <input
+              type="password"
+              value={cloudCredVal}
+              onChange={(e) => setCloudCredVal(e.target.value)}
+              placeholder="Store optional cloud secret in OS keychain..."
+              className="flex-1 min-w-[200px] h-9 rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface-app)] px-3 text-[var(--text-primary)]"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!cloudCredVal.trim()) return;
+                void saveCommCredentialApi(cloudCredKey, cloudCredVal.trim()).then((res) => {
+                  if (!res.ok) onError(res.error);
+                  else {
+                    setCloudCredVal('');
+                    setCloudNotice(`Stored '${res.data.stored}' in OS keychain.`);
+                    onRefreshState();
+                  }
+                });
+              }}
+              className="h-9 px-3 rounded-[8px] bg-emerald-600 text-white font-medium"
+            >
+              Save Key
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void backupCloudSnapshotApi().then((res) => {
+                  if (!res.ok) onError(res.error);
+                  else {
+                    setCloudNotice(
+                      `Backed up ${res.data.bytes} B to ${res.data.targets.join(', ')} at ${res.data.exported_at}`,
+                    );
+                  }
+                });
+              }}
+              className="h-9 px-3.5 rounded-[8px] bg-[#6366F1] text-white font-medium"
+            >
+              Run Metadata Backup
+            </button>
+          </div>
+          {cloudNotice ? (
+            <p className="text-[11px] text-[#34D399]">{cloudNotice}</p>
+          ) : null}
         </div>
       ) : null}
 

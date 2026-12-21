@@ -90,7 +90,17 @@ impl BackendProcessState {
         };
 
         let backend_dir = project_root.join("backend");
-        let local_data_dir = project_root.join("local_data");
+        let mut local_data_dir = project_root.join("local_data");
+        if std::fs::create_dir_all(&local_data_dir).is_err() {
+            if let Ok(exe) = std::env::current_exe() {
+                if let Some(parent) = exe.parent() {
+                    let alt = parent.join("local_data");
+                    if std::fs::create_dir_all(&alt).is_ok() {
+                        local_data_dir = alt;
+                    }
+                }
+            }
+        }
         let models_dir = project_root.join("models").join("unicon-2.0");
         let hf_dir = local_data_dir.join("cache").join("huggingface");
         let st_dir = local_data_dir.join("cache").join("sentence_transformers");
