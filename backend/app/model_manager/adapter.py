@@ -1,3 +1,8 @@
+import asyncio
+import os
+import shutil
+import subprocess
+import sys
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
@@ -30,9 +35,56 @@ class OllamaUniconAdapter(UniconModelAdapter):
         self._base_url = base_url.rstrip("/")
         self.loaded = False
 
+    async def _ensure_local_ollama_running(self) -> bool:
+        """Start the project-local Ollama daemon if it is not yet listening."""
+        local_exe = settings.local_data_dir / "toolchains" / "ollama" / "ollama.exe"
+        ollama_bin = str(local_exe) if local_exe.is_file() else shutil.which("ollama")
+        if not ollama_bin:
+            return False
+
+        ollama_models_dir = settings.project_root / "models" / "ollama"
+        ollama_models_dir.mkdir(parents=True, exist_ok=True)
+        logs_dir = settings.logs_dir / "ollama"
+        logs_dir.mkdir(parents=True, exist_ok=True)
+
+        env = os.environ.copy()
+        env["OLLAMA_MODELS"] = str(ollama_models_dir)
+        creationflags = 0x0800_0000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
+        log_file = (logs_dir / "server.log").open("a", encoding="utf-8")
+        try:
+            subprocess.Popen(
+                [ollama_bin, "serve"],
+                cwd=str(Path(ollama_bin).parent),
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=log_file,
+                stderr=log_file,
+                creationflags=creationflags,
+                start_new_session=True,
+            )
+        finally:
+            log_file.close()
+
+        for _ in range(10):
+            await asyncio.sleep(0.5)
+            try:
+                async with httpx.AsyncClient(timeout=2.0) as client:
+                    resp = await client.get(f"{self._base_url}/api/tags")
+                    if resp.status_code < 500:
+                        return True
+            except httpx.ConnectError:
+                continue
+        return False
+
     async def load(self) -> None:
         async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.get(f"{self._base_url}/api/tags")
+            try:
+                resp = await client.get(f"{self._base_url}/api/tags")
+            except httpx.ConnectError:
+                if await self._ensure_local_ollama_running():
+                    resp = await client.get(f"{self._base_url}/api/tags")
+                else:
+                    raise
             resp.raise_for_status()
             tags = [m.get("name", "") for m in resp.json().get("models", [])]
             if not any(self._model_tag in t for t in tags):

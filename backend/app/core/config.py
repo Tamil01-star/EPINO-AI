@@ -37,10 +37,11 @@ settings = Settings()
 
 
 def configure_local_storage_paths() -> dict[str, str]:
-    """Ensures all runtime data, ML caches, and temp files remain inside `local_data/`."""
+    """Ensures all runtime data, ML caches, models, and temp files remain inside `E:\\project\\EPINO AI`."""
     hf_dir = settings.cache_dir / "huggingface"
     st_dir = settings.cache_dir / "sentence_transformers"
     torch_dir = settings.cache_dir / "torch"
+    ollama_models_dir = settings.project_root / "models" / "ollama"
 
     for directory in (
         settings.local_data_dir,
@@ -51,6 +52,7 @@ def configure_local_storage_paths() -> dict[str, str]:
         torch_dir,
         settings.temp_dir,
         settings.logs_dir,
+        ollama_models_dir,
     ):
         directory.mkdir(parents=True, exist_ok=True)
 
@@ -61,7 +63,18 @@ def configure_local_storage_paths() -> dict[str, str]:
         "TORCH_HOME": str(torch_dir),
         "TMP": str(settings.temp_dir),
         "TEMP": str(settings.temp_dir),
+        "OLLAMA_MODELS": str(ollama_models_dir),
     }
+    resolved_root = Path(os.path.normcase(os.path.abspath(str(settings.project_root.resolve()))))
     for key, val in env_bindings.items():
-        os.environ.setdefault(key, val)
+        current = os.environ.get(key, "")
+        in_project = False
+        if current:
+            try:
+                Path(os.path.normcase(os.path.abspath(str(Path(current).resolve())))).relative_to(resolved_root)
+                in_project = True
+            except ValueError:
+                in_project = False
+        if not in_project:
+            os.environ[key] = val
     return env_bindings

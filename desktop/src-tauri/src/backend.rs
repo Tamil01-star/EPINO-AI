@@ -102,6 +102,7 @@ impl BackendProcessState {
             }
         }
         let models_dir = project_root.join("models").join("unicon-2.0");
+        let ollama_models_dir = project_root.join("models").join("ollama");
         let hf_dir = local_data_dir.join("cache").join("huggingface");
         let st_dir = local_data_dir.join("cache").join("sentence_transformers");
         let torch_dir = local_data_dir.join("cache").join("torch");
@@ -142,6 +143,7 @@ impl BackendProcessState {
             .env("EPINO_PROJECT_ROOT", &project_root)
             .env("EPINO_LOCAL_DATA_DIR", &local_data_dir)
             .env("EPINO_MODELS_DIR", &models_dir)
+            .env("OLLAMA_MODELS", &ollama_models_dir)
             .env("HF_HOME", &hf_dir)
             .env("TRANSFORMERS_CACHE", &hf_dir)
             .env("SENTENCE_TRANSFORMERS_HOME", &st_dir)

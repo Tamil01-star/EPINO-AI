@@ -111,5 +111,8 @@ def test_all_program_data_paths_stay_inside_project_root() -> None:
     local_data = Path(os.path.normcase(os.path.abspath(str(settings.local_data_dir.resolve()))))
     local_data.relative_to(root)
     Path(os.path.normcase(os.path.abspath(str(settings.models_dir.resolve())))).relative_to(root)
-    for path_str in env_map.values():
-        Path(os.path.normcase(os.path.abspath(str(Path(path_str).resolve())))).relative_to(local_data)
+    for key, path_str in env_map.items():
+        resolved = Path(os.path.normcase(os.path.abspath(str(Path(path_str).resolve()))))
+        resolved.relative_to(root)
+        if key != "OLLAMA_MODELS":
+            resolved.relative_to(local_data)
