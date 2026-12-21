@@ -36,6 +36,9 @@ ALTER TABLE public.epino_task_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.epino_conversations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.epino_user_settings ENABLE ROW LEVEL SECURITY;
 
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.epino_task_history, public.epino_conversations, public.epino_user_settings TO authenticated;
+
 DROP POLICY IF EXISTS "Users manage own tasks" ON public.epino_task_history;
 CREATE POLICY "Users manage own tasks"
   ON public.epino_task_history
