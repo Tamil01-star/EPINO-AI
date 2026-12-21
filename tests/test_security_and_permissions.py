@@ -103,12 +103,13 @@ def test_media_tts_requires_writable_authorized_folder(tmp_path: Path, monkeypat
 
 
 def test_all_program_data_paths_stay_inside_project_root() -> None:
+    import os
     from app.core.config import configure_local_storage_paths, settings
 
     env_map = configure_local_storage_paths()
-    root = settings.project_root.resolve()
-    local_data = settings.local_data_dir.resolve()
+    root = Path(os.path.normcase(os.path.abspath(str(settings.project_root.resolve()))))
+    local_data = Path(os.path.normcase(os.path.abspath(str(settings.local_data_dir.resolve()))))
     local_data.relative_to(root)
-    settings.models_dir.resolve().relative_to(root)
+    Path(os.path.normcase(os.path.abspath(str(settings.models_dir.resolve())))).relative_to(root)
     for path_str in env_map.values():
-        Path(path_str).resolve().relative_to(local_data)
+        Path(os.path.normcase(os.path.abspath(str(Path(path_str).resolve())))).relative_to(local_data)

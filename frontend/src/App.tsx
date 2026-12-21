@@ -9,12 +9,14 @@ import { ModuleWorkspace } from './pages/ModuleWorkspace';
 import {
   authorizeFolderApi,
   browseFolder,
+  clearChatHistoryApi,
   getAuthSessionApi,
   getModelStatus,
   getSettingsApi,
   getSystemStatus,
   isTauriRuntime,
   listAuthorizedFolders,
+  listChatHistoryApi,
   listCommunicationAccounts,
   listTasks,
   loadUniconModel,
@@ -86,7 +88,7 @@ export function App() {
       statusRes = await getSystemStatus();
     }
 
-    const [modelRes, tasksRes, foldersRes, commsRes, settingsRes, authRes] =
+    const [modelRes, tasksRes, foldersRes, commsRes, settingsRes, authRes, chatRes] =
       await Promise.all([
         getModelStatus(),
         listTasks(),
@@ -94,6 +96,7 @@ export function App() {
         listCommunicationAccounts(),
         getSettingsApi(),
         getAuthSessionApi(),
+        listChatHistoryApi(),
       ]);
 
     if (statusRes.ok) {
@@ -113,6 +116,7 @@ export function App() {
       setTheme(settingsRes.data.theme);
     }
     if (authRes.ok) setAuthSession(authRes.data);
+    if (chatRes.ok) setMessages(chatRes.data);
   }, [setTheme]);
 
   useEffect(() => {
@@ -285,7 +289,10 @@ export function App() {
                 onError={(err) => setBackendError(err)}
                 onRetryStatus={() => void refreshBackendState()}
                 messages={messages}
-                onClearMessages={() => setMessages([])}
+                onClearMessages={() => {
+                  setMessages([]);
+                  void clearChatHistoryApi();
+                }}
                 tasks={tasks}
                 folders={folders}
                 filesByFolder={filesByFolder}

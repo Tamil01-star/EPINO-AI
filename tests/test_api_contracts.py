@@ -53,6 +53,16 @@ def test_fastapi_status_folders_settings_and_revocation(tmp_path: Path, monkeypa
         assert auth_me.status_code == 200
         assert auth_me.json()["data"]["authenticated"] is False
 
+        mem_add = client.post(
+            "/v1/memory",
+            json={"action": "add", "session_id": "default", "role": "user", "content": "Hello EPINO"},
+        )
+        assert mem_add.status_code == 200
+        mem_list = client.post("/v1/memory", json={"action": "list", "session_id": "default"})
+        assert mem_list.status_code == 200
+        assert any(m["content"] == "Hello EPINO" for m in mem_list.json()["data"])
+        assert client.post("/v1/memory", json={"action": "clear", "session_id": "default"}).status_code == 200
+
         sync_unauth = client.post("/v1/history/sync")
         assert sync_unauth.status_code == 401
 

@@ -192,10 +192,20 @@ async def auth_login(email: str, password: str) -> dict[str, Any]:
             }
 
     token = data.get("access_token")
+    synced = None
     if token:
         _kc_set("supabase_access_token", str(token))
         _kc_set("supabase_user_email", str(data.get("email") or email))
-    return {"authenticated": bool(token), "email": data.get("email") or email, "cloud_configured": True}
+        try:
+            synced = await sync_history_with_cloud()
+        except Exception:
+            synced = None
+    return {
+        "authenticated": bool(token),
+        "email": data.get("email") or email,
+        "cloud_configured": True,
+        "synced": synced,
+    }
 
 
 async def auth_logout() -> dict[str, Any]:

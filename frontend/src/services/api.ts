@@ -441,3 +441,40 @@ export async function syncHistoryApi(
     body: JSON.stringify({ tasks, conversations }),
   });
 }
+
+export async function listChatHistoryApi(
+  sessionId = 'default',
+): Promise<ApiResult<ChatMessage[]>> {
+  const res = await requestJson<
+    Array<{
+      id: string;
+      session_id?: string;
+      role: 'user' | 'assistant' | 'system';
+      content: string;
+      created_at?: string;
+      timestamp?: string;
+    }>
+  >('/v1/memory', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'list', session_id: sessionId }),
+  });
+  if (!res.ok) return res;
+  return {
+    ok: true,
+    data: res.data.map((m) => ({
+      id: m.id,
+      role: m.role,
+      content: m.content,
+      timestamp: m.timestamp ?? m.created_at ?? new Date().toISOString(),
+    })),
+  };
+}
+
+export async function clearChatHistoryApi(
+  sessionId = 'default',
+): Promise<ApiResult<{ cleared: boolean }>> {
+  return requestJson('/v1/memory', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'clear', session_id: sessionId }),
+  });
+}
