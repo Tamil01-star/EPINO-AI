@@ -106,7 +106,8 @@ impl BackendProcessState {
         let st_dir = local_data_dir.join("cache").join("sentence_transformers");
         let torch_dir = local_data_dir.join("cache").join("torch");
         let temp_dir = local_data_dir.join("temp");
-        for dir in [&local_data_dir, &hf_dir, &st_dir, &torch_dir, &temp_dir] {
+        let logs_dir = local_data_dir.join("logs");
+        for dir in [&local_data_dir, &hf_dir, &st_dir, &torch_dir, &temp_dir, &logs_dir] {
             let _ = std::fs::create_dir_all(dir);
         }
 
@@ -121,6 +122,20 @@ impl BackendProcessState {
         if let Ok(mut p) = self.python_path.lock() {
             *p = Some(python_bin.clone());
         }
+
+        let log_path = logs_dir.join("backend.log");
+        let stdout_cfg = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log_path)
+            .map(Stdio::from)
+            .unwrap_or_else(|_| Stdio::null());
+        let stderr_cfg = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log_path)
+            .map(Stdio::from)
+            .unwrap_or_else(|_| Stdio::null());
 
         let mut cmd = Command::new(&python_bin);
         cmd.current_dir(&backend_dir)
@@ -143,8 +158,8 @@ impl BackendProcessState {
                 "8742",
             ])
             .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null());
+            .stdout(stdout_cfg)
+            .stderr(stderr_cfg);
 
         #[cfg(windows)]
         {

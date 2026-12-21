@@ -29,6 +29,7 @@ import {
   listNativeFolderEntries,
   openNativeAuthorizedFile,
   pickAuthorizedFolderNative,
+  restartDesktopBackend,
   revokeNativeFolder,
   setNativeFolderAccess,
 } from './services/tauriBridge';
@@ -77,10 +78,16 @@ export function App() {
     cloud_backup_enabled: false,
   });
 
-  const refreshBackendState = useCallback(async () => {
-    const [statusRes, modelRes, tasksRes, foldersRes, commsRes, settingsRes, authRes] =
+  const refreshBackendState = useCallback(async (allowTauriRestart = true) => {
+    let statusRes = await getSystemStatus();
+    if (!statusRes.ok && allowTauriRestart && isTauriRuntime()) {
+      await restartDesktopBackend();
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      statusRes = await getSystemStatus();
+    }
+
+    const [modelRes, tasksRes, foldersRes, commsRes, settingsRes, authRes] =
       await Promise.all([
-        getSystemStatus(),
         getModelStatus(),
         listTasks(),
         listAuthorizedFolders(),
