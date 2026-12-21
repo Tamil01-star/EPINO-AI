@@ -48,6 +48,15 @@ class OllamaUniconAdapter(UniconModelAdapter):
         self.loaded = True
 
     async def unload(self) -> None:
+        if self.loaded:
+            try:
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    await client.post(
+                        f"{self._base_url}/api/generate",
+                        json={"model": self._model_tag, "keep_alive": 0},
+                    )
+            except Exception:
+                pass
         self.loaded = False
 
     async def generate(self, prompt: str, system_prompt: str = "") -> str:
@@ -59,6 +68,7 @@ class OllamaUniconAdapter(UniconModelAdapter):
                 json={
                     "model": self._model_tag,
                     "stream": False,
+                    "keep_alive": "15m",
                     "messages": [
                         *(
                             [{"role": "system", "content": system_prompt}]

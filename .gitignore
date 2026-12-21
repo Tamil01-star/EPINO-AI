@@ -28,9 +28,11 @@ local_data/*
 *.sqlite
 *.sqlite3
 
-# Large Model Weights & Checkpoints (keep README)
+# Large Model Weights & Checkpoints (keep README & Modelfile)
 models/unicon-2.0/*
 !models/unicon-2.0/README.md
+!models/unicon-2.0/Modelfile
+models/unicon-base/
 models/ollama/
 *.safetensors
 *.pt
