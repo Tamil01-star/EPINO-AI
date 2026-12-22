@@ -8,12 +8,19 @@ from app.core.config import configure_local_storage_paths
 from app.core.errors import EpinoAppException
 from app.core.schemas import ApiEnvelope
 from app.database.sqlite import db
+from app.model_manager.adapter import model_manager
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     configure_local_storage_paths()
     db.init_schema()
+    if model_manager.inspect().available_offline:
+        try:
+            await model_manager.load()
+        except Exception:
+            # Keep server starting cleanly; Model Manager surfaces exact load status.
+            pass
     yield
 
 
@@ -25,7 +32,13 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:1420", "http://127.0.0.1:1420", "tauri://localhost"],
+    allow_origins=[
+        "http://localhost:1420",
+        "http://127.0.0.1:1420",
+        "tauri://localhost",
+        "http://tauri.localhost",
+        "https://tauri.localhost",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

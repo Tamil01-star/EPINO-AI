@@ -81,6 +81,31 @@ impl BackendProcessState {
             return self.status();
         }
 
+        // If a managed child is already booting, wait for it rather than spawning a duplicate.
+        let already_alive = if let Ok(mut guard) = self.child.lock() {
+            match guard.as_mut() {
+                Some(child) => match child.try_wait() {
+                    Ok(None) => true,
+                    _ => {
+                        *guard = None;
+                        false
+                    }
+                },
+                None => false,
+            }
+        } else {
+            false
+        };
+        if already_alive {
+            for _ in 0..24 {
+                if Self::is_port_open() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(250));
+            }
+            return self.status();
+        }
+
         let Some(project_root) = root_opt else {
             let msg = "EPINO AI project root (backend/app/main.py) could not be located.".to_string();
             if let Ok(mut err) = self.last_error.lock() {
@@ -108,7 +133,7 @@ impl BackendProcessState {
         let torch_dir = local_data_dir.join("cache").join("torch");
         let temp_dir = local_data_dir.join("temp");
         let logs_dir = local_data_dir.join("logs");
-        for dir in [&local_data_dir, &hf_dir, &st_dir, &torch_dir, &temp_dir, &logs_dir] {
+        for dir in [&local_data_dir, &ollama_models_dir, &hf_dir, &st_dir, &torch_dir, &temp_dir, &logs_dir] {
             let _ = std::fs::create_dir_all(dir);
         }
 
@@ -170,7 +195,16 @@ impl BackendProcessState {
         }
 
         match cmd.spawn() {
-            Ok(child) => {
+            Ok(mut child) => {
+                for _ in 0..24 {
+                    if Self::is_port_open() {
+                        break;
+                    }
+                    if let Ok(Some(_)) = child.try_wait() {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(250));
+                }
                 if let Ok(mut guard) = self.child.lock() {
                     *guard = Some(child);
                 }

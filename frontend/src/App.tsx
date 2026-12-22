@@ -28,6 +28,7 @@ import {
   updateSettingsApi,
 } from './services/api';
 import {
+  getDesktopBackendStatus,
   listNativeFolderEntries,
   openNativeAuthorizedFile,
   pickAuthorizedFolderNative,
@@ -83,8 +84,11 @@ export function App() {
   const refreshBackendState = useCallback(async (allowTauriRestart = true) => {
     let statusRes = await getSystemStatus();
     if (!statusRes.ok && allowTauriRestart && isTauriRuntime()) {
-      await restartDesktopBackend();
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const desk = await getDesktopBackendStatus();
+      if (!desk?.listening) {
+        await restartDesktopBackend();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       statusRes = await getSystemStatus();
     }
 

@@ -80,12 +80,31 @@ class OllamaUniconAdapter(UniconModelAdapter):
         async with httpx.AsyncClient(timeout=15.0) as client:
             try:
                 resp = await client.get(f"{self._base_url}/api/tags")
-            except httpx.ConnectError:
+            except httpx.ConnectError as exc:
                 if await self._ensure_local_ollama_running():
                     resp = await client.get(f"{self._base_url}/api/tags")
                 else:
-                    raise
-            resp.raise_for_status()
+                    raise EpinoAppException(
+                        EpinoError(
+                            code=EpinoErrorCode.MODEL_UNAVAILABLE,
+                            user_message="Local Ollama service is not reachable at 127.0.0.1:11434.",
+                            remediation="Start Ollama (local_data/toolchains/ollama/ollama.exe) and retry loading UNICON 2.0.",
+                            retryable=True,
+                        ),
+                        status_code=503,
+                    ) from exc
+            try:
+                resp.raise_for_status()
+            except httpx.HTTPStatusError as exc:
+                raise EpinoAppException(
+                    EpinoError(
+                        code=EpinoErrorCode.MODEL_UNAVAILABLE,
+                        user_message=f"Local Ollama returned HTTP {exc.response.status_code}.",
+                        remediation="Check local_data/logs/ollama/server.log.",
+                        retryable=True,
+                    ),
+                    status_code=503,
+                ) from exc
             tags = [m.get("name", "") for m in resp.json().get("models", [])]
             if not any(self._model_tag in t for t in tags):
                 raise EpinoAppException(
@@ -114,25 +133,40 @@ class OllamaUniconAdapter(UniconModelAdapter):
     async def generate(self, prompt: str, system_prompt: str = "") -> str:
         if not self.loaded:
             await self.load()
-        async with httpx.AsyncClient(timeout=120.0) as client:
-            resp = await client.post(
-                f"{self._base_url}/api/chat",
-                json={
-                    "model": self._model_tag,
-                    "stream": False,
-                    "keep_alive": "15m",
-                    "messages": [
-                        *(
-                            [{"role": "system", "content": system_prompt}]
-                            if system_prompt
-                            else []
-                        ),
-                        {"role": "user", "content": prompt},
-                    ],
-                },
-            )
-            resp.raise_for_status()
-            return str(resp.json().get("message", {}).get("content", ""))
+        payload = {
+            "model": self._model_tag,
+            "stream": False,
+            "keep_alive": "15m",
+            "messages": [
+                *(
+                    [{"role": "system", "content": system_prompt}]
+                    if system_prompt
+                    else []
+                ),
+                {"role": "user", "content": prompt},
+            ],
+        }
+        try:
+            async with httpx.AsyncClient(timeout=120.0) as client:
+                try:
+                    resp = await client.post(f"{self._base_url}/api/chat", json=payload)
+                except httpx.ConnectError:
+                    await self.load()
+                    resp = await client.post(f"{self._base_url}/api/chat", json=payload)
+                resp.raise_for_status()
+                return str(resp.json().get("message", {}).get("content", ""))
+        except EpinoAppException:
+            raise
+        except (httpx.ConnectError, httpx.HTTPStatusError) as exc:
+            raise EpinoAppException(
+                EpinoError(
+                    code=EpinoErrorCode.MODEL_UNAVAILABLE,
+                    user_message="UNICON 2.0 inference failed because local Ollama is unavailable.",
+                    remediation=str(exc),
+                    retryable=True,
+                ),
+                status_code=503,
+            ) from exc
 
 
 class TransformersUniconAdapter(UniconModelAdapter):
@@ -309,6 +343,8 @@ class UniconModelManager:
         return self.get_status()
 
     async def generate(self, prompt: str, system_prompt: str = "") -> str:
+        if (not self._loaded or self._adapter is None) and self.inspect().available_offline:
+            await self.load()
         if not self._loaded or self._adapter is None:
             raise EpinoAppException(
                 EpinoError(
